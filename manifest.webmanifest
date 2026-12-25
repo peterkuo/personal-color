@@ -1,0 +1,23 @@
+{
+  "name": "Personal Color",
+  "short_name": "Personal Color",
+  "description": "Private, on-device four-season personal color draping, gold/silver jewelry check, 5-question quiz, and shareable PNG palette card.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#8c5e58",
+  "icons": [
+    {
+      "src": "./icons/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

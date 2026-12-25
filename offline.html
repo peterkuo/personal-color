@@ -1,0 +1,4094 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#faf7f2">
+  <meta name="apple-mobile-web-app-title" content="Personal Color">
+  <meta name="application-name" content="Personal Color">
+  <meta name="description" content="Private, 100% on-device four-season personal color draping studio. Try Spring, Summer, Autumn, and Winter drapes with gold/silver jewelry checks, a 5-question quiz, and downloadable PNG palette cards.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Personal Color — Four-Season Draping Studio">
+  <meta property="og:description" content="100% local, zero-upload personal color analysis with live camera or selfie draping, gold vs. silver checks, 5-question quiz, and IG/Threads PNG color cards.">
+  <title>Personal Color</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --surface-soft: #f4efe6;
+  --ink: #2b2623;
+  --ink-soft: #6a6058;
+  --accent: #8c5e58;
+  --accent-strong: #734842;
+  --accent-soft: #f6ebe8;
+  --line: #e6ddd0;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --tap-min: 44px;
+  --shadow: 0 10px 30px rgba(43, 38, 35, 0.06);
+  --top-gap: 40px;
+  font: 100%/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: light;
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(16px, 2.8svh, 36px); }
+}
+@media (max-width: 760px) {
+  :root { --top-gap: clamp(28px, 5svh, 48px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: radial-gradient(circle at 12% 0%, #fffdf9 0%, var(--bg) 52%, #f3ece2 100%);
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(18px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+  overflow-x: hidden;
+}
+
+[hidden] { display: none !important; }
+
+button, select, input, a {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, .icon-btn, #offline {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  width: min(100%, 74rem);
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+
+/* Error recovery banner */
+.error-banner {
+  max-width: 74rem;
+  margin: 0 auto 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: #fff2ef;
+  border: 1px solid #e6b8b0;
+  color: #6f2d24;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.error-actions { display: flex; gap: 8px; }
+.error-actions button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #d59d93;
+  background: #fff;
+  cursor: pointer;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-group {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.brand-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#appTitle {
+  font-size: clamp(1.1rem, 2.2vw, 1.38rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.release {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  user-select: text;
+  line-height: 1.2;
+}
+.release .byline {
+  opacity: 0.78;
+}
+
+.privacy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eef4ef;
+  border: 1px solid #d4e3d7;
+  color: #35583d;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.privacy-short { display: none; }
+
+.lock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4e8a5b;
+  flex: none;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.ghost-btn, .icon-btn, #language {
+  min-height: var(--tap-min);
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ghost-btn:hover, .icon-btn:hover, #language:hover {
+  background: var(--surface-soft);
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  padding: 0 12px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  min-width: var(--tap-min);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* Main workspace grid */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Left stage column */
+.stage-column {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  position: sticky;
+  top: 16px;
+}
+
+.stage-frame {
+  position: relative;
+  width: min(100%, 490px);
+  margin-inline: auto;
+  aspect-ratio: 5 / 6;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #ede6db;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  touch-action: none;
+  cursor: grab;
+}
+.stage-frame:active { cursor: grabbing; }
+.stage-frame.is-dragover {
+  outline: 3px dashed var(--accent);
+  outline-offset: -8px;
+}
+
+#stageCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.drop-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(250, 247, 242, 0.9);
+  color: var(--accent-strong);
+  font-weight: 700;
+  text-align: center;
+  padding: 20px;
+}
+
+.stage-top-meta {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.stage-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(43, 38, 35, 0.62);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+
+.swatch-readout {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  min-height: 36px;
+  max-width: calc(100% - 24px);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 253, 249, 0.88);
+  color: var(--ink);
+  box-shadow: 0 6px 16px rgba(43, 38, 35, 0.14);
+  backdrop-filter: blur(8px);
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.readout-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  flex: none;
+}
+.readout-text {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#readoutHex {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.cam-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #fff4ec;
+  border: 1px solid #ecd0ba;
+  color: #7c4421;
+  font-size: 0.84rem;
+}
+
+.stage-controls {
+  display: grid;
+  gap: 8px;
+}
+
+.source-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ctrl-btn {
+  flex: 1 1 0;
+  min-width: 72px;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+.ctrl-btn:hover { background: var(--surface-soft); }
+.ctrl-btn.is-active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.ctrl-btn.subtle {
+  flex: 0 0 auto;
+  padding-inline: 14px;
+}
+
+.mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  gap: 3px;
+  flex: 1;
+}
+
+.seg-btn {
+  flex: 1;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg-btn.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(43, 38, 35, 0.08);
+}
+
+.adjust-drawer {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+.drag-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.slider-grid {
+  display: grid;
+  gap: 8px;
+}
+.slider-field {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.84rem;
+}
+.slider-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.adjust-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.toggle-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.toggle-inline input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* Right panel column */
+.panel-column {
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.tab-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+
+.tab-btn {
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 8px 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.tab-btn.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 3px 10px rgba(43, 38, 35, 0.08);
+}
+
+.tab-panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.card-block {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: 0 4px 16px rgba(43, 38, 35, 0.03);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card-block h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.muted-text {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+}
+
+.text-btn {
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.text-btn:hover { background: var(--accent-soft); }
+
+/* Four seasons selector */
+.season-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.season-btn {
+  min-height: 58px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  text-align: start;
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.season-btn strong { font-size: 0.92rem; }
+.season-btn small { font-size: 0.74rem; color: var(--ink-soft); }
+.season-dots {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+.season-dots i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+.season-btn.is-active {
+  border-color: var(--season-accent, var(--accent));
+  background: var(--season-soft, var(--accent-soft));
+}
+
+.split-selectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.split-select {
+  display: grid;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.split-select select {
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+/* Swatches */
+.cycle-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mini-btn {
+  min-width: 38px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mini-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.swatch-tile {
+  min-height: 76px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  background: var(--surface-soft);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 5px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.swatch-tile:active { transform: scale(0.97); }
+.swatch-tile.is-active {
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgba(43, 38, 35, 0.1);
+}
+.swatch-chip {
+  width: 100%;
+  min-height: 38px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+.swatch-name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.fav-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.season-brief {
+  margin-inline-start: auto;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+/* Buttons */
+.primary-btn, .secondary-btn {
+  min-height: var(--tap-min);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.primary-btn {
+  background: var(--accent);
+  color: #fff;
+}
+.primary-btn:hover { background: var(--accent-strong); }
+.secondary-btn {
+  background: var(--surface-soft);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.secondary-btn:hover { background: #ebe3d6; }
+.cta-row .primary-btn { width: 100%; }
+
+/* Jewelry selector */
+.jewel-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.jewel-btn {
+  min-height: var(--tap-min);
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.jewel-btn.is-active {
+  border-color: var(--ink);
+  background: var(--surface-soft);
+}
+.metal-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  flex: none;
+}
+.metal-dot.gold { background: linear-gradient(135deg, #f6e095, #c49638); }
+.metal-dot.silver { background: linear-gradient(135deg, #f2f5f8, #9ca6b2); }
+.metal-dot.both { background: linear-gradient(90deg, #e5bf63 50%, #c6ced7 50%); }
+
+/* Favorites strip */
+.favorites-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 36px;
+  align-items: center;
+}
+.fav-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.fav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fav-pill i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+/* Quiz tab */
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.progress-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+.progress-text {
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.quiz-list {
+  display: grid;
+  gap: 10px;
+}
+.quiz-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+}
+.quiz-q-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.quiz-q-hint {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.quiz-options {
+  display: grid;
+  gap: 7px;
+}
+.quiz-opt {
+  min-height: var(--tap-min);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line);
+  background: #fcfaf6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: start;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.quiz-opt:hover { background: var(--surface-soft); }
+.quiz-opt.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+.opt-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  flex: none;
+}
+
+.result-box {
+  background: linear-gradient(155deg, #fffdf9 0%, var(--accent-soft) 100%);
+  border-color: #dec9c4;
+}
+.result-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.result-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+#resultSeasonName {
+  margin: 2px 0 0;
+  font-size: 1.25rem;
+}
+.tone-badge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.partial-note, .secondary-note, .disclaimer-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.disclaimer-note {
+  text-align: center;
+  padding: 2px 8px;
+}
+.result-bars {
+  display: grid;
+  gap: 6px;
+}
+.res-bar-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 2.8rem;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.res-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+.res-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.res-pct {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.result-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Color card panel */
+.card-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.field-item {
+  display: grid;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.field-item select, .field-item input {
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+.ratio-row {
+  display: flex;
+  padding: 3px;
+  gap: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+.toggle-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  cursor: pointer;
+}
+.toggle-box input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+  flex: none;
+}
+.toggle-box strong { display: block; font-size: 0.86rem; }
+.toggle-box small { display: block; font-size: 0.76rem; color: var(--ink-soft); }
+
+.card-preview-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: #ede6db;
+  border: 1px solid var(--line);
+}
+#cardCanvas {
+  width: min(100%, 360px);
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(43, 38, 35, 0.14);
+  display: block;
+}
+
+.card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#btnDownloadCard {
+  grid-column: 1 / -1;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(43, 38, 35, 0.92);
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  z-index: 50;
+  pointer-events: none;
+  max-width: calc(100vw - 28px);
+  text-align: center;
+}
+
+/* Dialog */
+dialog {
+  color: var(--ink);
+  width: min(92vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(43, 38, 35, 0.22);
+}
+dialog::backdrop {
+  background: rgba(34, 29, 25, 0.42);
+  backdrop-filter: blur(2px);
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.dialog-head h2 { margin: 0; font-size: 1.15rem; }
+.help-section { display: grid; gap: 10px; }
+.help-section h3 { margin: 4px 0 0; font-size: 0.96rem; }
+.help-section p { margin: 0; font-size: 0.88rem; line-height: 1.6; color: var(--ink); }
+.help-install { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.help-install h3 { margin: 12px 0 4px; font-size: 0.92rem; }
+.help-install p { margin: 4px 0 10px; font-size: 0.86rem; color: var(--ink-soft); }
+
+#update[hidden] { display: none; }
+#update {
+  min-height: var(--tap-min);
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.86rem; }
+
+#offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: var(--tap-min);
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#offline small { color: var(--ink-soft); font-weight: 400; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.86rem; line-height: 1.5; }
+.current-version { font-weight: 600; font-size: 0.88rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.8rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-soft); text-decoration: none;
+  padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px;
+  border: 1px solid var(--line); cursor: pointer;
+}
+#allVersions { width: 100%; margin-top: 6px; }
+#versions [hidden] { display: none; }
+
+.dialog-footer {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  display: grid;
+  gap: 8px;
+}
+.dialog-footer p { margin: 0; }
+.dialog-footer a {
+  color: var(--accent-strong);
+  text-decoration: none;
+  font-weight: 600;
+}
+.dialog-footer a:hover { text-decoration: underline; }
+.more-apps-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Responsive mobile layout (<= 880px) */
+@media (max-width: 880px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .stage-column {
+    position: static;
+  }
+  .stage-frame {
+    width: min(100%, 400px);
+    aspect-ratio: 5 / 6;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    gap: 8px;
+  }
+  .privacy-full { display: none; }
+  .privacy-short { display: inline; }
+  .share-btn span { display: none; }
+  .share-btn { padding: 0 10px; min-width: var(--tap-min); justify-content: center; }
+  .swatch-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .swatch-tile {
+    min-height: 68px;
+    padding: 5px;
+  }
+  .swatch-name { font-size: 0.68rem; }
+  .jewel-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card-options-grid,
+  .result-actions,
+  .card-actions {
+    grid-template-columns: 1fr;
+  }
+  .slider-field {
+    grid-template-columns: 5.8rem 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span data-text="errorBanner">Something unexpected happened. Your photos never leave this device.</span>
+    <div class="error-actions">
+      <button id="errReload" type="button" data-text="errorReload">Reload</button>
+      <button id="errReset" type="button" data-text="errorReset">Reset settings</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-line">
+          <strong id="appTitle" data-text="appTitle">Personal Color</strong>
+          <span class="privacy-pill" id="privacyPill" title="On-device only">
+            <span class="lock-dot" aria-hidden="true"></span>
+            <span class="privacy-full" data-text="privacyBadge">100% On-device · No uploads</span>
+            <span class="privacy-short" data-text="privacyShort">On-device only</span>
+          </span>
+        </div>
+        <small class="release" dir="ltr"><span id="version">v001</span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <div class="header-actions">
+        <button id="shareTop" class="ghost-btn share-btn" type="button" aria-label="Share">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span data-text="shareBtn">Share</span>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- LEFT COLUMN: Interactive Drape Stage -->
+      <section class="stage-column" aria-label="Color draping preview stage">
+        <div class="stage-frame" id="stageFrame">
+          <canvas id="stageCanvas" width="900" height="1080" aria-label="Live personal color draping preview"></canvas>
+          <video id="cameraVideo" playsinline autoplay muted hidden></video>
+          <div id="dropOverlay" class="drop-overlay" hidden>
+            <span data-text="dropHint">Drop a selfie here (stays strictly on your device)</span>
+          </div>
+          <div class="stage-top-meta">
+            <span id="sourceBadge" class="stage-chip" data-text="sampleBadge">Sample Model</span>
+          </div>
+          <button id="swatchReadout" class="swatch-readout" type="button" aria-label="Copy current swatch hex">
+            <span id="readoutDot" class="readout-dot" aria-hidden="true"></span>
+            <span id="readoutLabel" class="readout-text">Spring · Warm Ivory</span>
+            <code id="readoutHex" dir="ltr">#FFF5E1</code>
+          </button>
+        </div>
+
+        <p id="camNotice" class="cam-notice" role="status" hidden></p>
+
+        <!-- Primary Source & Compare Bar -->
+        <div class="stage-controls">
+          <div class="source-row" role="group" aria-label="Portrait source">
+            <button id="btnSample" class="ctrl-btn is-active" type="button" data-text="srcSample">Sample</button>
+            <button id="btnCamera" class="ctrl-btn" type="button" data-text="srcCamera">Camera</button>
+            <button id="btnFreeze" class="ctrl-btn" type="button" data-text="srcFreeze" hidden>Freeze</button>
+            <button id="btnPhoto" class="ctrl-btn" type="button" data-text="srcPhoto">Upload</button>
+            <input id="photoInput" type="file" accept="image/*" hidden>
+          </div>
+          <div class="mode-row">
+            <div class="segmented" role="group" aria-label="Compare mode">
+              <button id="modeSingle" class="seg-btn is-active" type="button" data-text="modeSingle">Single</button>
+              <button id="modeSplit" class="seg-btn" type="button" data-text="modeSplit">Split PK</button>
+            </div>
+            <button id="btnAdjustToggle" class="ctrl-btn subtle" type="button" aria-expanded="false" aria-controls="adjustDrawer" data-text="adjustBtn">Adjust</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Photo / Framing Adjustments -->
+        <div id="adjustDrawer" class="adjust-drawer" hidden>
+          <p class="drag-hint" data-text="dragHint">Drag photo to center your face</p>
+          <div class="slider-grid">
+            <label class="slider-field">
+              <span data-text="zoomLabel">Zoom</span>
+              <input id="sliderZoom" type="range" min="0.8" max="2.4" step="0.02" value="1">
+            </label>
+            <label class="slider-field">
+              <span data-text="lightLabel">Brightness</span>
+              <input id="sliderLight" type="range" min="0.8" max="1.25" step="0.01" value="1">
+            </label>
+            <label class="slider-field">
+              <span data-text="shiftYLabel">Vertical position</span>
+              <input id="sliderShiftY" type="range" min="-0.35" max="0.35" step="0.01" value="0">
+            </label>
+          </div>
+          <div class="adjust-footer">
+            <label class="toggle-inline">
+              <input id="chkGuide" type="checkbox" checked>
+              <span data-text="guideLabel">Face guide</span>
+            </label>
+            <button id="btnResetFit" class="text-btn" type="button" data-text="resetAdj">Reset fit</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Tabs for Drape / Quiz / Color Card -->
+      <section class="panel-column">
+        <nav class="tab-bar" role="tablist" aria-label="Workspace sections">
+          <button id="tabDrape" class="tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="panelDrape" data-text="tabDrape">Drape</button>
+          <button id="tabQuiz" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelQuiz" data-text="tabQuiz">5-Q Quiz</button>
+          <button id="tabCard" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelCard" data-text="tabCard">Color Card</button>
+        </nav>
+
+        <!-- TAB 1: Draping Controls -->
+        <div id="panelDrape" class="tab-panel" role="tabpanel" aria-labelledby="tabDrape">
+          <div class="card-block">
+            <div class="block-head">
+              <h2 data-text="seasonHeading">Four-season drapes</h2>
+              <button id="btnSwapSplit" class="text-btn" type="button" data-text="swapSplit" hidden>Swap</button>
+            </div>
+            <div id="singleSeasonRow" class="season-grid" role="group" aria-label="Select season"></div>
+            <div id="splitSeasonRow" class="split-selectors" hidden>
+              <label class="split-select">
+                <span data-text="splitLeftLabel">Left side</span>
+                <select id="selectSplitLeft"></select>
+              </label>
+              <label class="split-select">
+                <span data-text="splitRightLabel">Right side</span>
+                <select id="selectSplitRight"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="card-block">
+            <div class="block-head">
+              <h2 data-text="swatchHeading">Curated swatches</h2>
+              <div class="cycle-actions">
+                <button id="btnPrevSwatch" class="mini-btn" type="button" aria-label="Previous swatch">‹</button>
+                <button id="btnAutoCycle" class="mini-btn" type="button" aria-pressed="false" data-text="autoCycle">Auto cycle</button>
+                <button id="btnNextSwatch" class="mini-btn" type="button" aria-label="Next swatch">›</button>
+              </div>
+            </div>
+            <div id="swatchGrid" class="swatch-grid" role="listbox" aria-label="Season color swatches"></div>
+            <div class="fav-action-row">
+              <button id="btnFavorite" class="secondary-btn" type="button">
+                <span id="favHeart" aria-hidden="true">♡</span>
+                <span id="favBtnText" data-text="favoriteBtn">Save</span>
+              </button>
+              <button id="btnUndoFav" class="text-btn" type="button" hidden data-text="undoBtn">Undo</button>
+              <span id="seasonMetaBrief" class="season-brief"></span>
+            </div>
+          </div>
+
+          <div class="card-block">
+            <div class="block-head">
+              <h2 data-text="jewelryHeading">Gold / silver check</h2>
+            </div>
+            <div class="jewel-row" role="group" aria-label="Jewelry frame toggle">
+              <button class="jewel-btn is-active" type="button" data-jewel="none" data-text="jewelOff">Off</button>
+              <button class="jewel-btn" type="button" data-jewel="gold">
+                <span class="metal-dot gold" aria-hidden="true"></span>
+                <span data-text="jewelGold">Gold</span>
+              </button>
+              <button class="jewel-btn" type="button" data-jewel="silver">
+                <span class="metal-dot silver" aria-hidden="true"></span>
+                <span data-text="jewelSilver">Silver</span>
+              </button>
+              <button class="jewel-btn" type="button" data-jewel="both">
+                <span class="metal-dot both" aria-hidden="true"></span>
+                <span data-text="jewelBoth">Gold / Silver</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card-block favorites-block">
+            <div class="block-head">
+              <h2 data-text="favoritesLabel">Your saved best colors</h2>
+              <button id="btnClearFavs" class="text-btn" type="button" hidden data-text="clearFavorites">Clear</button>
+            </div>
+            <div id="favoritesStrip" class="favorites-strip"></div>
+          </div>
+
+          <div class="cta-row">
+            <button id="ctaToQuiz" class="primary-btn" type="button" data-text="goToQuizCta">Take the 5-question quiz →</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: 5-Question Quiz -->
+        <div id="panelQuiz" class="tab-panel" role="tabpanel" aria-labelledby="tabQuiz" hidden>
+          <div class="card-block quiz-head-block">
+            <div class="block-head">
+              <div>
+                <h2 data-text="quizTitle">Quick guided assessment</h2>
+                <p class="muted-text" data-text="quizSubtitle">Answer 5 daylight observations to match your season.</p>
+              </div>
+              <button id="btnResetQuiz" class="text-btn" type="button" data-text="quizReset">Reset quiz</button>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-bar"><div id="quizProgressFill" class="progress-fill"></div></div>
+              <span id="quizProgressText" class="progress-text" dir="ltr">0 / 5</span>
+            </div>
+          </div>
+
+          <div id="quizList" class="quiz-list"></div>
+
+          <div id="quizResultBox" class="card-block result-box" hidden>
+            <div class="result-top">
+              <div>
+                <span class="result-kicker" data-text="quizResultHeading">Your seasonal match</span>
+                <h3 id="resultSeasonName">—</h3>
+                <p id="resultTagline" class="muted-text"></p>
+              </div>
+              <span id="resultToneBadge" class="tone-badge">—</span>
+            </div>
+            <p id="resultPartialNote" class="partial-note" data-text="quizPartialHint" hidden></p>
+            <div id="resultBars" class="result-bars"></div>
+            <p id="resultSecondary" class="secondary-note"></p>
+            <div class="result-actions">
+              <button id="btnApplyResult" class="secondary-btn" type="button" data-text="quizApplyDrape">Try this season on stage</button>
+              <button id="btnResultToCard" class="primary-btn" type="button" data-text="quizMakeCard">Create my PNG color card</button>
+            </div>
+          </div>
+          <p class="disclaimer-note" data-text="quizDisclaimer">Self-assessment guide for styling inspiration, not a clinical or professional diagnosis.</p>
+        </div>
+
+        <!-- TAB 3: Shareable PNG Color Card -->
+        <div id="panelCard" class="tab-panel" role="tabpanel" aria-labelledby="tabCard" hidden>
+          <div class="card-block">
+            <div class="block-head">
+              <div>
+                <h2 data-text="cardTitle">My Seasonal Color Card</h2>
+                <p class="muted-text" data-text="cardSubtitle">Export a crisp PNG for Instagram, Threads, or personal shopping.</p>
+              </div>
+            </div>
+            <div class="card-options-grid">
+              <label class="field-item">
+                <span data-text="cardSeasonOverride">Card season</span>
+                <select id="cardSeasonSelect"></select>
+              </label>
+              <label class="field-item">
+                <span data-text="cardNameLabel">Optional label</span>
+                <input id="cardLabelInput" type="text" maxlength="28" data-placeholder="cardNamePlaceholder" placeholder="e.g. Alex’s Palette">
+              </label>
+            </div>
+            <div class="ratio-row" role="group" aria-label="Poster aspect ratio">
+              <button id="ratioPost" class="seg-btn is-active" type="button" data-text="cardRatioPost">4:5 Post (1080×1350)</button>
+              <button id="ratioStory" class="seg-btn" type="button" data-text="cardRatioStory">9:16 Story (1080×1920)</button>
+            </div>
+            <label class="toggle-box">
+              <input id="chkCardPhoto" type="checkbox">
+              <span>
+                <strong data-text="cardIncludePhoto">Include current portrait on card</strong>
+                <small data-text="cardIncludePhotoHint">Off by default for privacy. Rendered purely in your browser.</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="card-preview-wrap">
+            <canvas id="cardCanvas" width="1080" height="1350" aria-label="Generated seasonal color palette card preview"></canvas>
+          </div>
+
+          <div class="card-actions">
+            <button id="btnDownloadCard" class="primary-btn" type="button" data-text="cardDownloadBtn">Download PNG card</button>
+            <button id="btnShareCard" class="secondary-btn" type="button" data-text="cardShareBtn">Share PNG / link</button>
+            <button id="btnCopyPalette" class="secondary-btn" type="button" data-text="cardCopyPaletteBtn">Copy palette HEX</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <h3 data-text="helpIntroTitle">How to get the most accurate check</h3>
+      <p class="help-rich" data-rich="helpPrivacy"></p>
+      <p class="help-rich" data-rich="helpLighting"></p>
+      <p class="help-rich" data-rich="helpDraping"></p>
+      <p class="help-rich" data-rich="helpCard"></p>
+      <p class="help-rich" data-rich="helpShortcuts"></p>
+      <p class="help-rich" data-rich="helpBeta"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer class="dialog-footer">
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      <a class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" aria-label="Explore other apps by TaiOne (opens in a new tab)">Explore other apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  en: {
+    name: 'English',
+    appTitle: 'Personal Color',
+    appSubtitle: 'Private four-season draping studio',
+    privacyBadge: '100% On-device · No uploads',
+    privacyShort: 'On-device only',
+    shareBtn: 'Share',
+    shareCopied: 'Link copied!',
+    shareCardDone: 'Color card saved! Ready to post.',
+    shareFailed: 'Could not share automatically. Copy the URL or download PNG.',
+    language: 'Language',
+    auto: 'Automatic',
+    help: 'Help',
+    close: 'Close',
+
+    // Stage & source controls
+    srcSample: 'Sample',
+    srcCamera: 'Camera',
+    srcStopCam: 'Stop cam',
+    srcFreeze: 'Freeze',
+    srcUnfreeze: 'Live',
+    srcPhoto: 'Upload',
+    adjustBtn: 'Adjust',
+    modeSingle: 'Single',
+    modeSplit: 'Split PK',
+    guideLabel: 'Face guide',
+    zoomLabel: 'Zoom',
+    lightLabel: 'Brightness',
+    shiftYLabel: 'Vertical position',
+    resetAdj: 'Reset fit',
+    dropHint: 'Drop a selfie here (stays strictly on your device)',
+    dragHint: 'Drag photo to center your face',
+    camErrorHttps: 'Live camera needs HTTPS or localhost. On plain HTTP LAN preview, please upload a local photo instead.',
+    camErrorDenied: 'Camera access was blocked. Allow camera permission in browser settings or upload a local photo.',
+    camErrorNone: 'No front camera detected. Upload a local photo or try the sample portrait.',
+    sampleBadge: 'Sample Model',
+    liveBadge: 'Live Camera · Local',
+    frozenBadge: 'Frozen Frame · Local',
+    photoBadge: 'Local Photo · Never Uploaded',
+
+    // Right panel tabs
+    tabDrape: 'Drape',
+    tabQuiz: '5-Q Quiz',
+    tabCard: 'Color Card',
+
+    // Drape panel
+    seasonHeading: 'Four-season drapes',
+    splitLeftLabel: 'Left side',
+    splitRightLabel: 'Right side',
+    swatchHeading: 'Curated swatches',
+    prevSwatch: 'Prev',
+    nextSwatch: 'Next',
+    autoCycle: 'Auto cycle',
+    stopCycle: 'Pause',
+    favoriteBtn: 'Save',
+    favoritedBtn: 'Saved',
+    favoritesLabel: 'Your saved best colors',
+    favoritesEmpty: 'Tap Save on colors that make your skin look brighter.',
+    jewelryHeading: 'Gold / silver check',
+    jewelOff: 'Off',
+    jewelGold: 'Gold',
+    jewelSilver: 'Silver',
+    jewelBoth: 'Gold / Silver',
+    copyHex: 'Copied HEX',
+    goToQuizCta: 'Take the 5-question quiz →',
+    goToCardCta: 'Generate PNG color card →',
+    swapSplit: 'Swap',
+    clearFavorites: 'Clear',
+    favoritesCleared: 'Saved colors cleared',
+    undoBtn: 'Undo',
+
+    // Quiz panel
+    quizTitle: 'Quick guided assessment',
+    quizSubtitle: 'Answer 5 daylight observations to match your season.',
+    quizProgress: 'Answered',
+    quizReset: 'Reset quiz',
+    quizResultHeading: 'Your seasonal match',
+    quizPartialHint: 'Keep answering to finalize your result.',
+    quizSecondaryLabel: 'Secondary influence',
+    quizUndertoneWarm: 'Warm leaning',
+    quizUndertoneCool: 'Cool leaning',
+    quizUndertoneNeutral: 'Neutral balanced',
+    quizApplyDrape: 'Try this season on stage',
+    quizMakeCard: 'Create my PNG color card',
+    quizDisclaimer: 'Self-assessment guide for styling inspiration, not a clinical or professional diagnosis.',
+
+    // Card panel
+    cardTitle: 'My Seasonal Color Card',
+    cardSubtitle: 'Export a crisp PNG for Instagram, Threads, or personal shopping.',
+    cardSeasonOverride: 'Card season',
+    cardRatioPost: '4:5 Post (1080×1350)',
+    cardRatioStory: '9:16 Story (1080×1920)',
+    cardIncludePhoto: 'Include current portrait on card',
+    cardIncludePhotoHint: 'Off by default for privacy. Rendered purely in your browser.',
+    cardNameLabel: 'Optional label',
+    cardNamePlaceholder: 'e.g. Alex’s Palette',
+    cardDownloadBtn: 'Download PNG card',
+    cardShareBtn: 'Share PNG / link',
+    cardCopyPaletteBtn: 'Copy palette HEX',
+    cardPaletteCopied: 'Palette HEX copied!',
+    cardAvoidHeading: 'Colors to avoid',
+    cardBestHeading: 'Best palette',
+    cardMetricTone: 'Undertone',
+    cardMetricValue: 'Depth',
+    cardMetricChroma: 'Clarity',
+    cardCool: 'Cool',
+    cardWarm: 'Warm',
+    cardDeep: 'Deep',
+    cardLight: 'Light',
+    cardSoft: 'Soft',
+    cardClear: 'Clear',
+    cardJewelryLabel: 'Metals',
+    cardHairLabel: 'Hair',
+    cardLipLabel: 'Lips',
+    cardLocalStamp: 'Made 100% locally · Never uploaded',
+
+    // Recovery toast / banner
+    errorBanner: 'Something unexpected happened. Your photos never leave this device.',
+    errorReload: 'Reload',
+    errorReset: 'Reset settings',
+
+    // Standard webapp-kit Help & legal keys
+    pastTitle: 'Version history',
+    pastCurrent: 'Current version',
+    pastHint: 'Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.',
+    openPast: 'Open',
+    savePast: 'Download',
+    pastAll: 'Show all versions',
+    pastLoading: 'Loading…',
+    pastEmpty: 'No earlier versions available.',
+    pastUnavailable: 'Connect to the internet and reopen version history to retry.',
+    helpIntroTitle: 'How to get the most accurate check',
+    helpPrivacy: 'Privacy first: Your live camera stream and imported selfies are processed 100% inside your browser. Nothing is uploaded, stored on any server, or written to browser storage.',
+    helpLighting: 'Daylight matters: Stand facing a window in indirect natural daylight without harsh yellow or tinted ceiling lights. Remove heavy lipstick or tinted filters when testing.',
+    helpDraping: 'Compare fabrics and metals: Switch between Single Drape and Split PK to spot subtle skin brightness shifts, under-eye shadows, and jawline clarity. Toggle Gold / Silver frames to verify undertone.',
+    helpCard: 'Shareable color card: Use the 5-question quiz or manually pick a season, then export a 4:5 or 9:16 PNG card. Photo embedding stays off by default so you stay in control.',
+    helpShortcuts: 'Keyboard shortcuts: Press ← / → to cycle swatches, ? to open Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the offline HTML copy.',
+    helpBeta: 'Beta notice: This v001 · Beta release offers English and Traditional Chinese UI first. Feedback helps shape future seasonal sub-types and refinements.',
+    installApple: 'In Safari, tap Share → Add to Home Screen → Add.',
+    installAndroid: 'In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.',
+    download: 'Download offline HTML',
+    browserUpdates: 'Your browser checks for updates when you open this page.',
+    updates: 'To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.',
+    downloadHelp: 'Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.',
+    fixedVersion: 'The HTML file never updates itself, even online. Download it again for a newer version.',
+    author: 'TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.',
+    moreApps: 'Explore other apps by TaiOne ↗',
+    moreAppsAria: 'Explore other apps by TaiOne (opens in a new tab)',
+    checkUpdate: 'Check for updates and install',
+    checking: 'Checking…',
+    latest: 'Already up to date.',
+    updated: 'Update saved. It will apply next time you open the app.',
+    updateFailed: 'Update failed. Try again when online.'
+  },
+  'zh-TW': {
+    name: '繁體中文',
+    appTitle: '四季個人色彩',
+    appSubtitle: '純本機個人色彩診斷室',
+    privacyBadge: '100% 純本機運算 · 零上傳',
+    privacyShort: '純本機・零上傳',
+    shareBtn: '分享',
+    shareCopied: '已複製連結！',
+    shareCardDone: '已下載命定色卡，可直接發 IG / Threads！',
+    shareFailed: '無法自動分享，請手動複製網址或下載 PNG。',
+    language: '語言',
+    auto: '自動偵測',
+    help: '使用說明',
+    close: '關閉',
+
+    // Stage & source controls
+    srcSample: '範例',
+    srcCamera: '開前鏡頭',
+    srcStopCam: '關閉鏡頭',
+    srcFreeze: '定格比對',
+    srcUnfreeze: '回即時',
+    srcPhoto: '匯入照片',
+    adjustBtn: '微調',
+    modeSingle: '單色布',
+    modeSplit: '雙季 PK',
+    guideLabel: '臉部對齊框',
+    zoomLabel: '縮放比例',
+    lightLabel: '亮度微調',
+    shiftYLabel: '上下位置',
+    resetAdj: '重置構圖',
+    dropHint: '可拖曳自拍照進來（全程純本機、絕不上傳）',
+    dragHint: '拖曳照片將人臉置於中央',
+    camErrorHttps: '即時鏡頭需要 HTTPS 或 localhost 環境。區網 HTTP 預覽時請改用「匯入照片」測試。',
+    camErrorDenied: '未取得鏡頭權限。請至瀏覽器設定允許相機，或改用「匯入照片」。',
+    camErrorNone: '偵測不到前鏡頭裝置，請改用「匯入照片」或先體驗範例人像。',
+    sampleBadge: '內建素顏示意範例',
+    liveBadge: '前鏡頭即時預覽 · 純本機',
+    frozenBadge: '已定格畫面 · 純本機',
+    photoBadge: '本機自拍照 · 絕不上傳',
+
+    // Right panel tabs
+    tabDrape: '色布試穿',
+    tabQuiz: '5 題測評',
+    tabCard: '命定色卡',
+
+    // Drape panel
+    seasonHeading: '四季精選色布框',
+    splitLeftLabel: '左側季節',
+    splitRightLabel: '右側季節',
+    swatchHeading: '代表色布（點一下套框）',
+    prevSwatch: '上一色',
+    nextSwatch: '下一色',
+    autoCycle: '自動輪播',
+    stopCycle: '暫停輪播',
+    favoriteBtn: '收藏襯色',
+    favoritedBtn: '已收藏',
+    favoritesLabel: '我覺得顯白的色布',
+    favoritesEmpty: '試到讓氣色變亮的顏色時，可按「收藏襯色」記錄。',
+    jewelryHeading: '金／銀飾品對比框',
+    jewelOff: '關閉',
+    jewelGold: '暖金',
+    jewelSilver: '冷銀',
+    jewelBoth: '金銀並排',
+    copyHex: '已複製色號',
+    goToQuizCta: '接著做 5 題快速測評 →',
+    goToCardCta: '生成我的命定色卡 PNG →',
+    swapSplit: '左右互換',
+    clearFavorites: '清空',
+    favoritesCleared: '已清空收藏色布',
+    undoBtn: '復原',
+
+    // Quiz panel
+    quizTitle: '5 題快速膚色引導測評',
+    quizSubtitle: '搭配自然光與上方色布，快速定位你的四季屬性。',
+    quizProgress: '已完成',
+    quizReset: '重新測驗',
+    quizResultHeading: '你的四季個人色彩結果',
+    quizPartialHint: '繼續作答剩餘題目，讓結果更精準。',
+    quizSecondaryLabel: '次要兼備傾向',
+    quizUndertoneWarm: '偏暖色調',
+    quizUndertoneCool: '偏冷色調',
+    quizUndertoneNeutral: '中性均衡調',
+    quizApplyDrape: '把命定色布套到左側舞台',
+    quizMakeCard: '前往生成命定色卡 PNG',
+    quizDisclaimer: '本測評為日常穿搭與彩妝配色靈感參考，非醫療或專業機構正式鑑定。',
+
+    // Card panel
+    cardTitle: '我的四季命定色票與避雷色卡',
+    cardSubtitle: '一鍵匯出高質感 PNG，直接發 IG / Threads 或存手機逛街比對。',
+    cardSeasonOverride: '色卡顯示季節',
+    cardRatioPost: '4:5 貼文（1080×1350）',
+    cardRatioStory: '9:16 限動（1080×1920）',
+    cardIncludePhoto: '將目前人像嵌入色卡',
+    cardIncludePhotoHint: '預設關閉以保護隱私；勾選後也完全於本機合成 PNG。',
+    cardNameLabel: '色卡署名（選填）',
+    cardNamePlaceholder: '例：Amy 的色彩筆記',
+    cardDownloadBtn: '下載 PNG 色卡',
+    cardShareBtn: '分享色卡 / 連結',
+    cardCopyPaletteBtn: '複製命定色 HEX',
+    cardPaletteCopied: '已複製全套命定色號！',
+    cardAvoidHeading: '避雷地雷色',
+    cardBestHeading: '命定代表色',
+    cardMetricTone: '冷暖調',
+    cardMetricValue: '明暗度',
+    cardMetricChroma: '清濁度',
+    cardCool: '偏冷',
+    cardWarm: '偏暖',
+    cardDeep: '深濃',
+    cardLight: '明亮',
+    cardSoft: '柔霧',
+    cardClear: '清豔',
+    cardJewelryLabel: '推薦飾品',
+    cardHairLabel: '適合髮色',
+    cardLipLabel: '推薦唇色',
+    cardLocalStamp: '純本機生成 · 照片零上傳',
+
+    // Recovery toast / banner
+    errorBanner: '發生未預期錯誤，但你的照片全程只留在你的裝置中。',
+    errorReload: '重新載入',
+    errorReset: '重設設定',
+
+    // Standard webapp-kit Help & legal keys
+    pastTitle: '歷史版本',
+    pastCurrent: '目前版本',
+    pastHint: '開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。',
+    openPast: '開啟',
+    savePast: '下載',
+    pastAll: '顯示全部版本',
+    pastLoading: '載入中…',
+    pastEmpty: '目前沒有可用的舊版。',
+    pastUnavailable: '無法載入。請確認網路連線後重新展開歷史版本。',
+    helpIntroTitle: '如何測得更準確？',
+    helpPrivacy: '絕對隱私優先：前鏡頭畫面與匯入的自拍照 **100% 僅在你的瀏覽器本機處理**，絕不上傳至任何伺服器，也不會寫入瀏覽器儲存空間。關閉分頁即自動清除。',
+    helpLighting: '自然光最關鍵：請面對窗邊的 **柔和自然光**，避開黃燈、綠光或濾鏡美顏。素顏或淡妝、移除有色隱眼後再觀察，準確度更高。',
+    helpDraping: '善用對比切換：點擊「**雙季 PK**」左右並排比較，留意眼下暗沉、法令紋與下顎線是否更乾淨俐落；切換「**暖金／冷銀**」飾品框則能快速確認冷暖肌底。',
+    helpCard: '命定色票卡匯出：完成 5 題測評或直接挑選季節後，即可產生 **4:5 貼文或 9:16 限動 PNG**。嵌入照片選項預設關閉，由你完全掌控是否放上人像。',
+    helpShortcuts: '鍵盤快捷鍵：使用 **← / →** 輪換色布、**?** 開啟說明、**Esc** 關閉彈窗、**Ctrl+S / ⌘S** 下載離線版 HTML。',
+    helpBeta: '試作版說明：目前為 **v001 · Beta** 首發試作版，介面先提供繁體中文與英文，歡迎試玩後提供回饋，持續優化細分 12 季與配色體驗。',
+    installApple: '在 Safari 點「分享」→「加入主畫面」→「加入」。',
+    installAndroid: '在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。',
+    download: '下載離線版 HTML',
+    browserUpdates: '連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。',
+    updates: '主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。',
+    downloadHelp: '另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。',
+    fixedVersion: '離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。',
+    author: 'TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。',
+    moreApps: '查看 TaiOne 的其他應用程式 ↗',
+    moreAppsAria: '查看 TaiOne 的其他應用程式（另開分頁）',
+    checkUpdate: '檢查更新並安裝',
+    checking: '檢查中…',
+    latest: '已是最新版。',
+    updated: '新版已下載，下次開啟時生效。',
+    updateFailed: '更新失敗，請確認連線後再試。'
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hans')) return 'en';
+    if (parts.includes('hant') || parts.some(part => ['tw', 'hk', 'mo'].includes(part))) return 'zh-TW';
+    return 'en';
+  }
+  if (base === 'en') return 'en';
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Four-season personal color palettes, avoid swatches, jewelry guidance, and 5-question quiz.
+// All color science data is curated locally with zero external runtime dependencies.
+
+const SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
+
+const SEASONS = {
+  spring: {
+    id: 'spring',
+    accent: '#D97B59',
+    accentSoft: '#FDF0E8',
+    posterBgTop: '#FFF9F3',
+    posterBgBottom: '#F7E7DA',
+    ink: '#3A2A22',
+    muted: '#7B6054',
+    metrics: { undertone: 84, value: 82, chroma: 78 }, // 0=Cool/Dark/Soft, 100=Warm/Light/Clear
+    en: {
+      name: 'Spring',
+      full: 'Spring Warm Bright',
+      short: 'Warm · Light · Clear',
+      tagline: 'Radiant, sunlit hues bring out natural warmth and glow.',
+      jewelry: '18K Yellow Gold · Champagne Gold · Warm Pearls',
+      hair: 'Honey Brown, Golden Caramel, Warm Milk Tea',
+      lip: 'Peach Coral, Apricot Nude, Juicy Poppy',
+      avoidTip: 'Icy grays, heavy black, and dusty muted purples can dull your glow.',
+      bestBase: 'Warm Ivory & Camel'
+    },
+    'zh-TW': {
+      name: '春季暖亮',
+      full: '春季暖亮型 · Spring',
+      short: '暖調 · 明亮 · 清透',
+      tagline: '陽光感暖色調能瞬間提亮氣色，呈現透亮活力感。',
+      jewelry: '18K 暖黃金 · 香檳金 · 暖光澤珍珠',
+      hair: '蜂蜜棕、焦糖暖茶、柔亮栗棕',
+      lip: '蜜桃珊瑚、暖杏奶茶、元氣橘紅',
+      avoidTip: '冷調灰、純黑厚重色與濁感灰紫容易讓臉色顯暗黃或疲累。',
+      bestBase: '暖象牙白、淺駝色'
+    },
+    swatches: [
+      { id: 'sp-ivory', hex: '#FFF5E1', en: 'Warm Ivory', 'zh-TW': '暖象牙白' },
+      { id: 'sp-peach', hex: '#F6A888', en: 'Peach Coral', 'zh-TW': '蜜桃珊瑚' },
+      { id: 'sp-salmon', hex: '#F0806E', en: 'Warm Salmon', 'zh-TW': '鮭魚暖粉' },
+      { id: 'sp-butter', hex: '#F6D365', en: 'Sunflower Gold', 'zh-TW': '向日葵黃' },
+      { id: 'sp-apple', hex: '#90C978', en: 'Fresh Apple', 'zh-TW': '清脆蘋果綠' },
+      { id: 'sp-aqua', hex: '#63C2B8', en: 'Warm Aqua', 'zh-TW': '晴空松石藍' },
+      { id: 'sp-camel', hex: '#D1A06F', en: 'Light Camel', 'zh-TW': '輕盈淺駝' },
+      { id: 'sp-poppy', hex: '#E85D4A', en: 'Bright Poppy', 'zh-TW': '亮彩罌粟紅' }
+    ],
+    avoid: [
+      { hex: '#141416', en: 'Jet Black', 'zh-TW': '死沉純黑' },
+      { hex: '#7A8089', en: 'Cool Slate', 'zh-TW': '冷感鐵灰' },
+      { hex: '#8A7B8E', en: 'Dusty Mauve', 'zh-TW': '濁灰紫藕' },
+      { hex: '#C62B7A', en: 'Icy Fuchsia', 'zh-TW': '螢光冷桃' }
+    ]
+  },
+  summer: {
+    id: 'summer',
+    accent: '#7189B8',
+    accentSoft: '#EFF3FA',
+    posterBgTop: '#F8FAFD',
+    posterBgBottom: '#E6ECF5',
+    ink: '#262E3D',
+    muted: '#5D6A80',
+    metrics: { undertone: 18, value: 80, chroma: 34 },
+    en: {
+      name: 'Summer',
+      full: 'Summer Cool Soft',
+      short: 'Cool · Light · Soft',
+      tagline: 'Powdered cool pastels create a refined, serene brightness.',
+      jewelry: 'Silver · Platinum · Rose-Silver & Cool White Pearls',
+      hair: 'Ash Brown, Cool Cocoa, Soft Charcoal',
+      lip: 'Dusty Rose, Cool Berry Sheer, Soft Mauve',
+      avoidTip: 'Orange-heavy yellows, brassy earth tones, and harsh neon colors overpower you.',
+      bestBase: 'Soft Off-White & Cool Gray'
+    },
+    'zh-TW': {
+      name: '夏季冷柔',
+      full: '夏季冷柔型 · Summer',
+      short: '冷調 · 明亮 · 柔和',
+      tagline: '帶灰感的冷調粉彩能襯出細膩透明感與知性氣質。',
+      jewelry: '純銀 · 鉑金 · 白 K 金 · 冷光珍珠',
+      hair: '霧感灰棕、冷可可、柔和茶黑',
+      lip: '乾燥玫瑰、豆沙冷粉、梅子透潤紅',
+      avoidTip: '高飽和橘黃、焦土大地色與刺眼螢光色容易讓膚色泛黃顯髒。',
+      bestBase: '柔霧白、淺冷灰'
+    },
+    swatches: [
+      { id: 'su-white', hex: '#F3F4F8', en: 'Soft Mist White', 'zh-TW': '柔霧冷白' },
+      { id: 'su-rose', hex: '#D99BA8', en: 'Dusty Rose', 'zh-TW': '乾燥玫瑰粉' },
+      { id: 'su-lavender', hex: '#B4A7D6', en: 'Cool Lavender', 'zh-TW': '薰衣草柔紫' },
+      { id: 'su-sky', hex: '#94B3D8', en: 'Powder Blue', 'zh-TW': '霧霾粉藍' },
+      { id: 'su-sage', hex: '#8FB2A8', en: 'Seafoam Sage', 'zh-TW': '海霧薄荷綠' },
+      { id: 'su-mauve', hex: '#B07B93', en: 'Soft Mauve', 'zh-TW': '藕荷梅紫' },
+      { id: 'su-slate', hex: '#6B7E99', en: 'Slate Denim', 'zh-TW': '知性丹寧藍' },
+      { id: 'su-berry', hex: '#A84E68', en: 'Muted Berry', 'zh-TW': '柔和覆盆子' }
+    ],
+    avoid: [
+      { hex: '#E36B24', en: 'Warm Orange', 'zh-TW': '濃烈橘黃' },
+      { hex: '#B89B2D', en: 'Mustard Gold', 'zh-TW': '暖調芥末黃' },
+      { hex: '#5D3C26', en: 'Warm Espresso', 'zh-TW': '偏紅深咖啡' },
+      { hex: '#00B865', en: 'Acid Green', 'zh-TW': '亮翠螢光綠' }
+    ]
+  },
+  autumn: {
+    id: 'autumn',
+    accent: '#A8643A',
+    accentSoft: '#F8EFE7',
+    posterBgTop: '#FAF4EC',
+    posterBgBottom: '#EADBC8',
+    ink: '#31241C',
+    muted: '#725B4A',
+    metrics: { undertone: 88, value: 30, chroma: 44 },
+    en: {
+      name: 'Autumn',
+      full: 'Autumn Warm Deep',
+      short: 'Warm · Deep · Rich',
+      tagline: 'Toasted earth tones lend depth, warmth, and quiet luxury.',
+      jewelry: 'Antique Gold · Brushed Brass · Warm Bronze',
+      hair: 'Deep Chestnut, Dark Caramel, Espresso Brown',
+      lip: 'Terracotta, Spiced Brick, Warm Cinnamon',
+      avoidTip: 'Icy pastels, neon pink, and cool silvery grays can look detached or washed out.',
+      bestBase: 'Ecru Cream & Deep Cocoa'
+    },
+    'zh-TW': {
+      name: '秋季暖深',
+      full: '秋季暖深型 · Autumn',
+      short: '暖調 · 深邃 · 濃郁',
+      tagline: '大地色與烘焙暖色最能展現高級質感與沉穩氣場。',
+      jewelry: '霧面古金 · 黃銅 · 暖玫瑰銅金',
+      hair: '深栗暖棕、焦糖摩卡、濃焙茶棕',
+      lip: '陶土南瓜、焦糖紅棕、肉桂豆沙',
+      avoidTip: '冰涼馬卡龍粉、螢光芭比桃與冷鐵灰容易顯得蒼白缺乏血色。',
+      bestBase: '米杏奶白、深可可棕'
+    },
+    swatches: [
+      { id: 'au-ecru', hex: '#EDE3CF', en: 'Warm Ecru', 'zh-TW': '米杏奶白' },
+      { id: 'au-camel', hex: '#B98756', en: 'Toasted Camel', 'zh-TW': '焦糖駝色' },
+      { id: 'au-mustard', hex: '#C7922E', en: 'Spiced Mustard', 'zh-TW': '琥珀芥末黃' },
+      { id: 'au-terracotta', hex: '#BA5A3A', en: 'Terracotta', 'zh-TW': '赤陶番茄橘' },
+      { id: 'au-olive', hex: '#636D3E', en: 'Olive Moss', 'zh-TW': '知性橄欖綠' },
+      { id: 'au-teal', hex: '#2F6B68', en: 'Deep Teal', 'zh-TW': '松石墨綠' },
+      { id: 'au-brick', hex: '#8E372E', en: 'Brick Red', 'zh-TW': '復古磚紅' },
+      { id: 'au-cocoa', hex: '#4A3125', en: 'Deep Cocoa', 'zh-TW': '深焙可可' }
+    ],
+    avoid: [
+      { hex: '#F3B4DA', en: 'Baby Cool Pink', 'zh-TW': '冷感嬰兒粉' },
+      { hex: '#CBE3F5', en: 'Icy Sky Blue', 'zh-TW': '冰透寶寶藍' },
+      { hex: '#D91C84', en: 'Hot Magenta', 'zh-TW': '刺眼冷玫紅' },
+      { hex: '#9DA4AE', en: 'Cool Silver Gray', 'zh-TW': '冰冷銀灰' }
+    ]
+  },
+  winter: {
+    id: 'winter',
+    accent: '#8E2951',
+    accentSoft: '#F9ECF1',
+    posterBgTop: '#F8F7FA',
+    posterBgBottom: '#E9E2EB',
+    ink: '#1E1B24',
+    muted: '#5D5668',
+    metrics: { undertone: 12, value: 24, chroma: 88 },
+    en: {
+      name: 'Winter',
+      full: 'Winter Cool Vivid',
+      short: 'Cool · High-Contrast · Crisp',
+      tagline: 'Pure white, ink black, and jewel tones sharpen your natural contrast.',
+      jewelry: 'Mirror Silver · White Gold · Platinum',
+      hair: 'Blue-Black, Jet Black, Deep Cool Espresso',
+      lip: 'Crimson Red, Cool Cherry, Deep Plum',
+      avoidTip: 'Muddy beige, warm camel, and mustard hues soften your contrast and look tired.',
+      bestBase: 'Crisp White & Ink Black'
+    },
+    'zh-TW': {
+      name: '冬季冷豔',
+      full: '冬季冷豔型 · Winter',
+      short: '冷調 · 高對比 · 俐落',
+      tagline: '純淨黑白與寶石冷色最能放大五官立體度與時髦氣場。',
+      jewelry: '鏡面純銀 · 白金 · 鉑金鑽飾',
+      hair: '藍黑光澤、原生烏黑、冷調極深棕',
+      lip: '氣場正紅、冷調櫻桃、漿果梅紅',
+      avoidTip: '濁感米駝、暖黃大地色與芥末黃容易稀釋五官銳利度而顯倦容。',
+      bestBase: '純淨雪白、曜石黑'
+    },
+    swatches: [
+      { id: 'wi-white', hex: '#FFFFFF', en: 'Crisp Snow White', 'zh-TW': '純淨雪白' },
+      { id: 'wi-black', hex: '#18181D', en: 'Obsidian Black', 'zh-TW': '曜石純黑' },
+      { id: 'wi-royal', hex: '#1E4699', en: 'Royal Cobalt', 'zh-TW': '寶石皇家藍' },
+      { id: 'wi-emerald', hex: '#0D6E59', en: 'Jewel Emerald', 'zh-TW': '祖母翠綠' },
+      { id: 'wi-fuchsia', hex: '#C21E6B', en: 'Vivid Fuchsia', 'zh-TW': '冷豔玫紅' },
+      { id: 'wi-crimson', hex: '#A5182B', en: 'True Crimson', 'zh-TW': '氣場正紅' },
+      { id: 'wi-plum', hex: '#4B2354', en: 'Deep Plum', 'zh-TW': '絲絨深李紫' },
+      { id: 'wi-ice', hex: '#CFE4F5', en: 'Icy Glacier', 'zh-TW': '冰河淺藍' }
+    ],
+    avoid: [
+      { hex: '#C99E67', en: 'Warm Camel', 'zh-TW': '濁感暖駝' },
+      { hex: '#D9A73E', en: 'Mustard Yellow', 'zh-TW': '琥珀土黃' },
+      { hex: '#D67C43', en: 'Pumpkin Orange', 'zh-TW': '暖橘南瓜' },
+      { hex: '#B5B09B', en: 'Warm Greige', 'zh-TW': '混濁卡其灰' }
+    ]
+  }
+};
+
+// 5-question guided undertone + depth/chroma quiz.
+// Each option contributes weighted scores to [spring, summer, autumn, winter].
+const QUIZ_QUESTIONS = [
+  {
+    id: 'vein',
+    en: {
+      prompt: 'Check your inner wrist veins under natural daylight.',
+      hint: 'Hold your arm relaxed near a window.'
+    },
+    'zh-TW': {
+      prompt: '在自然窗邊看手腕內側的血管顏色？',
+      hint: '避免黃燈或強烈日光燈，效果最準確。'
+    },
+    options: [
+      {
+        id: 'blue-purple',
+        dot: '#6E7BC4',
+        en: 'Mostly blue or purple (Cool)',
+        'zh-TW': '明顯偏藍或偏紫（冷調）',
+        score: { spring: 0, summer: 3, autumn: 0, winter: 3 }
+      },
+      {
+        id: 'green-olive',
+        dot: '#5B9A6E',
+        en: 'Mostly green or olive (Warm)',
+        'zh-TW': '明顯偏綠或橄欖綠（暖調）',
+        score: { spring: 3, summer: 0, autumn: 3, winter: 0 }
+      },
+      {
+        id: 'mixed',
+        dot: '#5E98A8',
+        en: 'A mix of both blue and green',
+        'zh-TW': '藍綠交錯、不太明顯（中性）',
+        score: { spring: 1.5, summer: 1.5, autumn: 1.5, winter: 1.5 }
+      }
+    ]
+  },
+  {
+    id: 'jewelry',
+    en: {
+      prompt: 'Toggle the gold / silver frame above. Which flatters your face more?',
+      hint: 'Watch which metal brightens under-eye shadows.'
+    },
+    'zh-TW': {
+      prompt: '切換畫面上的金／銀飾品框，哪一種更顯白提氣色？',
+      hint: '重點觀察眼下暗沉與臉部輪廓是否更明亮俐落。'
+    },
+    options: [
+      {
+        id: 'gold',
+        dot: '#D9B258',
+        en: 'Warm gold makes my skin glow',
+        'zh-TW': '暖金飾品更柔和、顯氣色',
+        score: { spring: 3, summer: 0, autumn: 3, winter: 0 }
+      },
+      {
+        id: 'silver',
+        dot: '#BDC6D1',
+        en: 'Cool silver looks crisp and clean',
+        'zh-TW': '冷銀飾品更顯白、清爽高級',
+        score: { spring: 0, summer: 3, autumn: 0, winter: 3 }
+      },
+      {
+        id: 'both',
+        dot: 'linear-gradient(135deg,#D9B258 50%,#BDC6D1 50%)',
+        en: 'Both look evenly balanced',
+        'zh-TW': '金與銀都差不多好看',
+        score: { spring: 1.5, summer: 1.5, autumn: 1.5, winter: 1.5 }
+      }
+    ]
+  },
+  {
+    id: 'eyes-hair',
+    en: {
+      prompt: 'In daylight, how do your eyes and natural hair look?',
+      hint: 'Think of contrast level between eyes, hair, and skin.'
+    },
+    'zh-TW': {
+      prompt: '自然光下，你的瞳色與原生髮色偏向哪一種？',
+      hint: '觀察五官與髮色之間的明暗對比感。'
+    },
+    options: [
+      {
+        id: 'light-warm',
+        dot: '#A37043',
+        en: 'Clear amber or light tea brown',
+        'zh-TW': '清透淺琥珀棕／柔亮茶色',
+        score: { spring: 3, summer: 0.5, autumn: 1, winter: 0 }
+      },
+      {
+        id: 'soft-cool',
+        dot: '#6F6872',
+        en: 'Soft gray-brown or muted dark brown',
+        'zh-TW': '柔霧灰棕／柔和黑褐色',
+        score: { spring: 0, summer: 3, autumn: 0.5, winter: 0.5 }
+      },
+      {
+        id: 'deep-warm',
+        dot: '#51311E',
+        en: 'Rich dark chocolate or warm espresso',
+        'zh-TW': '濃郁深焦糖／深咖啡暖棕',
+        score: { spring: 0.5, summer: 0, autumn: 3, winter: 0.5 }
+      },
+      {
+        id: 'high-contrast',
+        dot: '#1B1A22',
+        en: 'Crisp dark espresso / jet black contrast',
+        'zh-TW': '黑白分明、烏黑濃郁高對比',
+        score: { spring: 0, summer: 0.5, autumn: 0.5, winter: 3 }
+      }
+    ]
+  },
+  {
+    id: 'white',
+    en: {
+      prompt: 'Which white fabric next to your face looks freshest?',
+      hint: 'Compare the ivory / crisp white drapes in the preview.'
+    },
+    'zh-TW': {
+      prompt: '哪一種「白色系」布料貼近臉部時最襯膚色？',
+      hint: '可直接切換左側的雪白／暖象牙／米杏布料比較。'
+    },
+    options: [
+      {
+        id: 'warm-ivory',
+        dot: '#FFF4DA',
+        en: 'Warm ivory / bright cream',
+        'zh-TW': '明亮暖象牙／奶油白',
+        score: { spring: 3, summer: 0, autumn: 1.5, winter: 0 }
+      },
+      {
+        id: 'soft-offwhite',
+        dot: '#ECEEF3',
+        en: 'Soft misty off-white',
+        'zh-TW': '柔和霧白／微冷米灰白',
+        score: { spring: 0, summer: 3, autumn: 0, winter: 1 }
+      },
+      {
+        id: 'ecru-beige',
+        dot: '#E4D4B7',
+        en: 'Rich ecru / oatmeal beige',
+        'zh-TW': '溫潤米杏／燕麥奶茶色',
+        score: { spring: 1, summer: 0, autumn: 3, winter: 0 }
+      },
+      {
+        id: 'pure-white',
+        dot: '#FFFFFF',
+        en: 'Pure optical snow white',
+        'zh-TW': '純淨俐落雪白色',
+        score: { spring: 0.5, summer: 1, autumn: 0, winter: 3 }
+      }
+    ]
+  },
+  {
+    id: 'sun',
+    en: {
+      prompt: 'How does your bare skin usually react to strong sunlight?',
+      hint: 'Consider how your skin behaves after an hour outdoors.'
+    },
+    'zh-TW': {
+      prompt: '沒特別防曬時，曬太陽後的皮膚通常怎麼變化？',
+      hint: '依照平常多數時候的直覺印象作答即可。'
+    },
+    options: [
+      {
+        id: 'tan-golden',
+        dot: '#C68C58',
+        en: 'Tans smoothly into a warm honey or bronze tone',
+        'zh-TW': '容易均勻曬黑，呈現小麥暖棕感',
+        score: { spring: 1.5, summer: 0, autumn: 3, winter: 0.5 }
+      },
+      {
+        id: 'bright-golden',
+        dot: '#E4AE80',
+        en: 'Gets a light peachy glow, fades back quickly',
+        'zh-TW': '微泛暖紅後快褪回明亮膚色',
+        score: { spring: 3, summer: 0.5, autumn: 1, winter: 0 }
+      },
+      {
+        id: 'burn-pink',
+        dot: '#E39FA8',
+        en: 'Turns pink / red easily, rarely tans deeply',
+        'zh-TW': '容易曬紅發粉、較不容易曬黑',
+        score: { spring: 0.5, summer: 3, autumn: 0, winter: 1.5 }
+      },
+      {
+        id: 'burn-then-cool',
+        dot: '#B58E88',
+        en: 'Minimal redness, shifts to a deeper neutral tone',
+        'zh-TW': '不太發紅或輕微泛紅，變深速度慢',
+        score: { spring: 0, summer: 1.5, autumn: 1, winter: 3 }
+      }
+    ]
+  }
+];
+
+function computeQuizResult(answers) {
+  const scores = { spring: 0, summer: 0, autumn: 0, winter: 0 };
+  let answered = 0;
+  for (const q of QUIZ_QUESTIONS) {
+    const picked = answers[q.id];
+    if (!picked) continue;
+    const opt = q.options.find(o => o.id === picked);
+    if (!opt) continue;
+    answered++;
+    for (const s of SEASON_ORDER) scores[s] += opt.score[s];
+  }
+  const ranked = [...SEASON_ORDER].sort((a, b) => scores[b] - scores[a]);
+  const total = SEASON_ORDER.reduce((acc, s) => acc + scores[s], 0) || 1;
+  const primary = ranked[0];
+  const secondary = ranked[1];
+  const percentages = Object.fromEntries(
+    SEASON_ORDER.map(s => [s, Math.round((scores[s] / total) * 100)])
+  );
+  const warmScore = scores.spring + scores.autumn;
+  const coolScore = scores.summer + scores.winter;
+  const undertonePct = Math.round((warmScore / Math.max(0.01, warmScore + coolScore)) * 100);
+  return {
+    answered,
+    complete: answered === QUIZ_QUESTIONS.length,
+    primary,
+    secondary,
+    scores,
+    percentages,
+    undertoneWarmPct: undertonePct
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { SEASON_ORDER, SEASONS, QUIZ_QUESTIONS, computeQuizResult };
+}
+</script>
+<script>
+'use strict';
+
+(function initPersonalColor() {
+  const el = id => document.getElementById(id);
+  const STORAGE_KEY = 'personal-color.state.v1';
+  const LANG_KEY = 'personal-color.language';
+  const SCHEMA_VERSION = 1;
+
+  // Global defensive recovery banner
+  const errorBanner = el('errorBanner');
+  function showRecoveryBanner() {
+    if (errorBanner) errorBanner.hidden = false;
+  }
+  window.addEventListener('error', showRecoveryBanner);
+  window.addEventListener('unhandledrejection', showRecoveryBanner);
+  if (el('errReload')) el('errReload').onclick = () => history.go(0);
+  if (el('errReset')) {
+    el('errReset').onclick = () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(LANG_KEY);
+      } catch {}
+      history.go(0);
+    };
+  }
+
+  // Safe browser storage helpers
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || parsed.schemaVersion !== SCHEMA_VERSION) return null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveState() {
+    try {
+      const payload = {
+        schemaVersion: SCHEMA_VERSION,
+        season: state.season,
+        swatchIndex: state.swatchIndex,
+        compareMode: state.compareMode,
+        splitLeft: state.splitLeft,
+        splitRight: state.splitRight,
+        jewelry: state.jewelry,
+        showGuide: state.showGuide,
+        favorites: state.favorites.slice(0, 16),
+        quizAnswers: state.quizAnswers,
+        cardSeason: state.cardSeason,
+        cardSeasonManual: state.cardSeasonManual,
+        cardRatio: state.cardRatio,
+        cardLabel: state.cardLabel.slice(0, 28)
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {}
+  }
+
+  // Language state
+  const languageSelect = el('language');
+  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+  languageSelect.add(new Option('', 'auto'));
+  for (const [code, pack] of Object.entries(messages)) {
+    languageSelect.add(new Option(pack.name, code));
+  }
+
+  const saved = loadState() || {};
+  const validSeason = id => (SEASONS[id] ? id : 'spring');
+  const validMode = m => (m === 'split' ? 'split' : 'single');
+  const validJewel = j => (['none', 'gold', 'silver', 'both'].includes(j) ? j : 'none');
+
+  const state = {
+    tab: 'drape',
+    source: 'sample', // 'sample' | 'camera' | 'frozen' | 'photo'
+    season: validSeason(saved.season || 'spring'),
+    swatchIndex: Number.isInteger(saved.swatchIndex) ? Math.max(0, Math.min(7, saved.swatchIndex)) : 1,
+    compareMode: validMode(saved.compareMode),
+    splitLeft: validSeason(saved.splitLeft || 'spring'),
+    splitRight: validSeason(saved.splitRight || 'winter'),
+    jewelry: validJewel(saved.jewelry),
+    showGuide: typeof saved.showGuide === 'boolean' ? saved.showGuide : true,
+    zoom: 1,
+    brightness: 1,
+    offsetX: 0,
+    offsetY: 0,
+    favorites: Array.isArray(saved.favorites) ? saved.favorites.filter(f => f && typeof f.hex === 'string') : [],
+    undoFavBackup: null,
+    quizAnswers: saved.quizAnswers && typeof saved.quizAnswers === 'object' ? { ...saved.quizAnswers } : {},
+    cardSeason: validSeason(saved.cardSeason || 'spring'),
+    cardSeasonManual: Boolean(saved.cardSeasonManual),
+    cardRatio: saved.cardRatio === 'story' ? 'story' : 'post',
+    cardIncludePhoto: false, // Always off by default for privacy
+    cardLabel: typeof saved.cardLabel === 'string' ? saved.cardLabel.slice(0, 28) : '',
+    autoCycle: false
+  };
+
+  // Expose helper for site.js update guard
+  window.isUpdateBlocked = () => state.source !== 'sample';
+
+  // Media state (memory only, never persisted)
+  const stageCanvas = el('stageCanvas');
+  const stageCtx = stageCanvas.getContext('2d');
+  const cardCanvas = el('cardCanvas');
+  const cardCtx = cardCanvas.getContext('2d');
+  const video = el('cameraVideo');
+  let mediaStream = null;
+  let rafId = 0;
+  let uploadedImage = null;
+  let frozenCanvas = null;
+  let cycleTimer = 0;
+  let toastTimer = 0;
+
+  function currentLang() {
+    return langChoice || detectLanguage(navigator.languages, navigator.language);
+  }
+  function t() {
+    return messages[currentLang()] || messages.en;
+  }
+
+  function showToast(text) {
+    const node = el('toast');
+    if (!node) return;
+    node.textContent = text;
+    node.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { node.hidden = true; }, 1900);
+  }
+
+  // Safely render simple **bold** rich text without innerHTML injection
+  function renderBoldText(target, raw) {
+    target.textContent = '';
+    const parts = String(raw || '').split(/(\*\*[^*]+\*\*)/g);
+    for (const part of parts) {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        const strong = document.createElement('strong');
+        strong.textContent = part.slice(2, -2);
+        target.appendChild(strong);
+      } else {
+        target.appendChild(document.createTextNode(part));
+      }
+    }
+  }
+
+  function renderVersion() {
+    if (el('version')) el('version').textContent = RELEASE;
+    if (el('activeVersion')) el('activeVersion').textContent = RELEASE + ' · Beta';
+  }
+
+  function translate() {
+    const code = currentLang();
+    const pack = t();
+    document.documentElement.lang = code;
+    document.documentElement.dir = 'ltr';
+    document.title = pack.appTitle;
+    languageSelect.options[0].textContent = pack.auto;
+    languageSelect.value = langChoice || 'auto';
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (pack[key] !== undefined) node.textContent = pack[key];
+    }
+    for (const node of document.querySelectorAll('[data-rich]')) {
+      const key = node.dataset.rich;
+      if (pack[key] !== undefined) renderBoldText(node, pack[key]);
+    }
+    for (const node of document.querySelectorAll('[data-placeholder]')) {
+      const key = node.dataset.placeholder;
+      if (pack[key] !== undefined) node.placeholder = pack[key];
+    }
+
+    el('language').setAttribute('aria-label', pack.language);
+    el('help').setAttribute('aria-label', pack.help);
+    el('close').setAttribute('aria-label', pack.close);
+    el('shareTop').setAttribute('aria-label', pack.shareBtn);
+    el('btnPrevSwatch').setAttribute('aria-label', pack.prevSwatch);
+    el('btnNextSwatch').setAttribute('aria-label', pack.nextSwatch);
+    const moreApps = document.querySelector('.more-apps-link');
+    if (moreApps) moreApps.setAttribute('aria-label', pack.moreAppsAria);
+
+    // Populate dynamic controls
+    populateSeasonSelectors();
+    renderSeasonGrid();
+    renderSwatchGrid();
+    renderFavorites();
+    renderQuiz();
+    updateSourceButtons();
+    updateAutoCycleButton();
+    renderCard();
+    drawStageFrame();
+  }
+
+  languageSelect.onchange = () => {
+    langChoice = matchLanguage(languageSelect.value);
+    try {
+      if (langChoice) localStorage.setItem(LANG_KEY, langChoice);
+      else localStorage.removeItem(LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => {
+    if (!langChoice) translate();
+  });
+
+  // Help dialog & keyboard shortcuts
+  const dialog = document.querySelector('dialog');
+  el('help').onclick = () => dialog.showModal();
+  document.addEventListener('keydown', event => {
+    const tag = document.activeElement?.tagName;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (event.key === '?' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      if (!dialog.open) dialog.showModal();
+    } else if (event.key === 'Escape' && dialog.open) {
+      dialog.close();
+    } else if (!typing && !dialog.open && state.tab === 'drape' && state.compareMode === 'single') {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepSwatch(1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepSwatch(-1);
+      }
+    }
+  });
+
+  // Share button (R053: quiz/result app places Share in main header)
+  async function shareUrl(messageText) {
+    const url = location.protocol === 'file:' ? 'https://peterkuo.github.io/personal-color/' : location.href.split('#')[0];
+    const pack = t();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: pack.appTitle, text: messageText || pack.appSubtitle, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(pack.shareCopied);
+    } catch {
+      showToast(pack.shareFailed);
+    }
+  }
+  el('shareTop').onclick = () => shareUrl(t().appTitle + ' — ' + t().appSubtitle);
+
+  // Tab switching
+  const tabMap = {
+    drape: { btn: el('tabDrape'), panel: el('panelDrape') },
+    quiz: { btn: el('tabQuiz'), panel: el('panelQuiz') },
+    card: { btn: el('tabCard'), panel: el('panelCard') }
+  };
+  function setTab(name) {
+    if (!tabMap[name]) return;
+    state.tab = name;
+    for (const [k, obj] of Object.entries(tabMap)) {
+      const active = k === name;
+      obj.btn.classList.toggle('is-active', active);
+      obj.btn.setAttribute('aria-selected', String(active));
+      obj.panel.hidden = !active;
+    }
+    if (name === 'card') renderCard();
+  }
+  el('tabDrape').onclick = () => setTab('drape');
+  el('tabQuiz').onclick = () => setTab('quiz');
+  el('tabCard').onclick = () => setTab('card');
+  el('ctaToQuiz').onclick = () => setTab('quiz');
+
+  // Populate season dropdowns (split compare + card season)
+  function populateSeasonSelectors() {
+    const lang = currentLang();
+    const targets = [
+      { node: el('selectSplitLeft'), value: state.splitLeft },
+      { node: el('selectSplitRight'), value: state.splitRight },
+      { node: el('cardSeasonSelect'), value: state.cardSeason }
+    ];
+    for (const { node, value } of targets) {
+      node.textContent = '';
+      for (const sId of SEASON_ORDER) {
+        const s = SEASONS[sId];
+        node.add(new Option(s[lang].name, sId));
+      }
+      node.value = value;
+    }
+  }
+
+  el('selectSplitLeft').onchange = e => {
+    state.splitLeft = validSeason(e.target.value);
+    saveState();
+    drawStageFrame();
+  };
+  el('selectSplitRight').onchange = e => {
+    state.splitRight = validSeason(e.target.value);
+    saveState();
+    drawStageFrame();
+  };
+  el('btnSwapSplit').onclick = () => {
+    const tmp = state.splitLeft;
+    state.splitLeft = state.splitRight;
+    state.splitRight = tmp;
+    el('selectSplitLeft').value = state.splitLeft;
+    el('selectSplitRight').value = state.splitRight;
+    saveState();
+    drawStageFrame();
+  };
+
+  // Single season grid
+  function renderSeasonGrid() {
+    const lang = currentLang();
+    const container = el('singleSeasonRow');
+    container.textContent = '';
+    for (const sId of SEASON_ORDER) {
+      const s = SEASONS[sId];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'season-btn' + (state.season === sId ? ' is-active' : '');
+      btn.style.setProperty('--season-accent', s.accent);
+      btn.style.setProperty('--season-soft', s.accentSoft);
+      btn.setAttribute('aria-pressed', String(state.season === sId));
+
+      const title = document.createElement('strong');
+      title.textContent = s[lang].name;
+      const sub = document.createElement('small');
+      sub.textContent = s[lang].short;
+      const dots = document.createElement('span');
+      dots.className = 'season-dots';
+      for (const sw of s.swatches.slice(1, 5)) {
+        const dot = document.createElement('i');
+        dot.style.background = sw.hex;
+        dots.appendChild(dot);
+      }
+      btn.append(title, sub, dots);
+      btn.onclick = () => {
+        state.season = sId;
+        state.swatchIndex = Math.min(state.swatchIndex, s.swatches.length - 1);
+        if (!state.cardSeasonManual) state.cardSeason = sId;
+        saveState();
+        renderSeasonGrid();
+        renderSwatchGrid();
+        el('cardSeasonSelect').value = state.cardSeason;
+        drawStageFrame();
+      };
+      container.appendChild(btn);
+    }
+  }
+
+  function currentSwatch() {
+    const s = SEASONS[state.season];
+    return s.swatches[state.swatchIndex] || s.swatches[0];
+  }
+
+  function isSwatchFavorited(swatch) {
+    return state.favorites.some(f => f.id === swatch.id);
+  }
+
+  function renderSwatchGrid() {
+    const lang = currentLang();
+    const pack = t();
+    const season = SEASONS[state.season];
+    const grid = el('swatchGrid');
+    grid.textContent = '';
+    season.swatches.forEach((sw, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'swatch-tile' + (idx === state.swatchIndex ? ' is-active' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', String(idx === state.swatchIndex));
+      const chip = document.createElement('span');
+      chip.className = 'swatch-chip';
+      chip.style.background = sw.hex;
+      const label = document.createElement('span');
+      label.className = 'swatch-name';
+      label.textContent = sw[lang];
+      btn.append(chip, label);
+      btn.onclick = () => {
+        state.swatchIndex = idx;
+        saveState();
+        renderSwatchGrid();
+        drawStageFrame();
+      };
+      grid.appendChild(btn);
+    });
+
+    const active = currentSwatch();
+    const fav = isSwatchFavorited(active);
+    el('favHeart').textContent = fav ? '♥' : '♡';
+    el('favBtnText').textContent = fav ? pack.favoritedBtn : pack.favoriteBtn;
+    el('btnFavorite').setAttribute('aria-pressed', String(fav));
+    el('seasonMetaBrief').textContent = season[lang].bestBase;
+    updateReadout();
+  }
+
+  function updateReadout() {
+    const lang = currentLang();
+    if (state.compareMode === 'split') {
+      const leftS = SEASONS[state.splitLeft];
+      const rightS = SEASONS[state.splitRight];
+      el('readoutDot').style.background = `linear-gradient(90deg, ${leftS.swatches[1].hex} 50%, ${rightS.swatches[2].hex} 50%)`;
+      el('readoutLabel').textContent = `${leftS[lang].name} vs ${rightS[lang].name}`;
+      el('readoutHex').textContent = 'PK';
+    } else {
+      const season = SEASONS[state.season];
+      const sw = currentSwatch();
+      el('readoutDot').style.background = sw.hex;
+      el('readoutLabel').textContent = `${season[lang].name} · ${sw[lang]}`;
+      el('readoutHex').textContent = sw.hex;
+    }
+  }
+
+  el('swatchReadout').onclick = async () => {
+    const sw = currentSwatch();
+    const text = state.compareMode === 'split'
+      ? `${SEASONS[state.splitLeft].en.name} vs ${SEASONS[state.splitRight].en.name}`
+      : `${sw.hex} (${sw[currentLang()]})`;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(`${t().copyHex}: ${sw.hex}`);
+    } catch {
+      showToast(text);
+    }
+  };
+
+  function stepSwatch(delta) {
+    const list = SEASONS[state.season].swatches;
+    state.swatchIndex = (state.swatchIndex + delta + list.length) % list.length;
+    saveState();
+    renderSwatchGrid();
+    drawStageFrame();
+  }
+  el('btnPrevSwatch').onclick = () => stepSwatch(-1);
+  el('btnNextSwatch').onclick = () => stepSwatch(1);
+
+  function updateAutoCycleButton() {
+    const btn = el('btnAutoCycle');
+    btn.setAttribute('aria-pressed', String(state.autoCycle));
+    btn.textContent = state.autoCycle ? t().stopCycle : t().autoCycle;
+  }
+  function stopAutoCycle() {
+    if (cycleTimer) {
+      clearInterval(cycleTimer);
+      cycleTimer = 0;
+    }
+    state.autoCycle = false;
+    updateAutoCycleButton();
+  }
+  el('btnAutoCycle').onclick = () => {
+    if (state.autoCycle) {
+      stopAutoCycle();
+    } else {
+      state.autoCycle = true;
+      updateAutoCycleButton();
+      cycleTimer = setInterval(() => {
+        if (state.compareMode === 'split') return;
+        stepSwatch(1);
+      }, 1500);
+    }
+  };
+
+  // Favorites management with Undo
+  el('btnFavorite').onclick = () => {
+    const sw = currentSwatch();
+    const idx = state.favorites.findIndex(f => f.id === sw.id);
+    if (idx >= 0) {
+      state.favorites.splice(idx, 1);
+    } else {
+      state.favorites.push({ id: sw.id, season: state.season, hex: sw.hex, en: sw.en, 'zh-TW': sw['zh-TW'] });
+    }
+    state.undoFavBackup = null;
+    el('btnUndoFav').hidden = true;
+    saveState();
+    renderSwatchGrid();
+    renderFavorites();
+  };
+
+  function renderFavorites() {
+    const lang = currentLang();
+    const strip = el('favoritesStrip');
+    strip.textContent = '';
+    el('btnClearFavs').hidden = state.favorites.length === 0;
+    if (!state.favorites.length) {
+      const p = document.createElement('p');
+      p.className = 'fav-empty';
+      p.textContent = t().favoritesEmpty;
+      strip.appendChild(p);
+      return;
+    }
+    for (const item of state.favorites) {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'fav-pill';
+      const dot = document.createElement('i');
+      dot.style.background = item.hex;
+      const txt = document.createElement('span');
+      txt.textContent = item[lang] || item.en;
+      pill.append(dot, txt);
+      pill.onclick = () => {
+        const sId = validSeason(item.season);
+        state.season = sId;
+        const foundIdx = SEASONS[sId].swatches.findIndex(sw => sw.id === item.id);
+        if (foundIdx >= 0) state.swatchIndex = foundIdx;
+        if (state.compareMode === 'split') setCompareMode('single');
+        saveState();
+        renderSeasonGrid();
+        renderSwatchGrid();
+        drawStageFrame();
+      };
+      strip.appendChild(pill);
+    }
+  }
+
+  el('btnClearFavs').onclick = () => {
+    state.undoFavBackup = [...state.favorites];
+    state.favorites = [];
+    el('btnUndoFav').hidden = false;
+    saveState();
+    renderSwatchGrid();
+    renderFavorites();
+    showToast(t().favoritesCleared);
+  };
+  el('btnUndoFav').onclick = () => {
+    if (!state.undoFavBackup) return;
+    state.favorites = [...state.undoFavBackup];
+    state.undoFavBackup = null;
+    el('btnUndoFav').hidden = true;
+    saveState();
+    renderSwatchGrid();
+    renderFavorites();
+  };
+
+  // Compare mode toggle
+  function setCompareMode(mode) {
+    state.compareMode = validMode(mode);
+    const split = state.compareMode === 'split';
+    el('modeSingle').classList.toggle('is-active', !split);
+    el('modeSplit').classList.toggle('is-active', split);
+    el('singleSeasonRow').hidden = split;
+    el('splitSeasonRow').hidden = !split;
+    el('btnSwapSplit').hidden = !split;
+    updateReadout();
+    saveState();
+    drawStageFrame();
+  }
+  el('modeSingle').onclick = () => setCompareMode('single');
+  el('modeSplit').onclick = () => setCompareMode('split');
+
+  // Jewelry check toggle
+  function syncJewelryButtons() {
+    for (const btn of document.querySelectorAll('.jewel-btn')) {
+      const active = btn.dataset.jewel === state.jewelry;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+  }
+  for (const btn of document.querySelectorAll('.jewel-btn')) {
+    btn.onclick = () => {
+      state.jewelry = validJewel(btn.dataset.jewel);
+      syncJewelryButtons();
+      saveState();
+      drawStageFrame();
+    };
+  }
+
+  // Adjustment drawer
+  el('btnAdjustToggle').onclick = () => {
+    const drawer = el('adjustDrawer');
+    const opening = drawer.hidden;
+    drawer.hidden = !opening;
+    el('btnAdjustToggle').setAttribute('aria-expanded', String(opening));
+  };
+  el('sliderZoom').oninput = e => { state.zoom = Number(e.target.value); drawStageFrame(); if (state.tab === 'card' && state.cardIncludePhoto) renderCard(); };
+  el('sliderLight').oninput = e => { state.brightness = Number(e.target.value); drawStageFrame(); if (state.tab === 'card' && state.cardIncludePhoto) renderCard(); };
+  el('sliderShiftY').oninput = e => { state.offsetY = Number(e.target.value); drawStageFrame(); if (state.tab === 'card' && state.cardIncludePhoto) renderCard(); };
+  el('chkGuide').onchange = e => { state.showGuide = e.target.checked; saveState(); drawStageFrame(); };
+  el('btnResetFit').onclick = () => {
+    state.zoom = 1;
+    state.brightness = 1;
+    state.offsetX = 0;
+    state.offsetY = 0;
+    el('sliderZoom').value = '1';
+    el('sliderLight').value = '1';
+    el('sliderShiftY').value = '0';
+    drawStageFrame();
+    if (state.tab === 'card' && state.cardIncludePhoto) renderCard();
+  };
+
+  // Camera & local photo controls
+  function stopCamera() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (mediaStream) {
+      for (const track of mediaStream.getTracks()) track.stop();
+      mediaStream = null;
+    }
+    video.srcObject = null;
+  }
+
+  function showCamNotice(msg) {
+    const node = el('camNotice');
+    if (!msg) {
+      node.hidden = true;
+      node.textContent = '';
+    } else {
+      node.textContent = msg;
+      node.hidden = false;
+    }
+  }
+
+  function updateSourceButtons() {
+    const pack = t();
+    el('btnSample').classList.toggle('is-active', state.source === 'sample');
+    el('btnCamera').classList.toggle('is-active', state.source === 'camera' || state.source === 'frozen');
+    el('btnCamera').textContent = (state.source === 'camera' || state.source === 'frozen') ? pack.srcStopCam : pack.srcCamera;
+    el('btnFreeze').hidden = state.source !== 'camera' && state.source !== 'frozen';
+    el('btnFreeze').textContent = state.source === 'frozen' ? pack.srcUnfreeze : pack.srcFreeze;
+    el('btnPhoto').classList.toggle('is-active', state.source === 'photo');
+
+    const badgeMap = {
+      sample: pack.sampleBadge,
+      camera: pack.liveBadge,
+      frozen: pack.frozenBadge,
+      photo: pack.photoBadge
+    };
+    el('sourceBadge').textContent = badgeMap[state.source] || pack.sampleBadge;
+  }
+
+  function startCameraLoop() {
+    function tick() {
+      if (state.source === 'camera' && mediaStream) {
+        drawStageFrame();
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  async function startCamera() {
+    const pack = t();
+    showCamNotice('');
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      showCamNotice(pack.camErrorHttps);
+      return;
+    }
+    try {
+      stopCamera();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1080 }, height: { ideal: 1080 } },
+        audio: false
+      });
+      mediaStream = stream;
+      video.srcObject = stream;
+      await video.play();
+      state.source = 'camera';
+      frozenCanvas = null;
+      updateSourceButtons();
+      startCameraLoop();
+    } catch (err) {
+      const name = err?.name || '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') {
+        showCamNotice(pack.camErrorDenied);
+      } else {
+        showCamNotice(pack.camErrorNone);
+      }
+    }
+  }
+
+  el('btnSample').onclick = () => {
+    stopCamera();
+    showCamNotice('');
+    state.source = 'sample';
+    uploadedImage = null;
+    frozenCanvas = null;
+    updateSourceButtons();
+    drawStageFrame();
+    if (state.tab === 'card' && state.cardIncludePhoto) renderCard();
+  };
+
+  el('btnCamera').onclick = () => {
+    if (state.source === 'camera' || state.source === 'frozen') {
+      stopCamera();
+      showCamNotice('');
+      state.source = uploadedImage ? 'photo' : 'sample';
+      frozenCanvas = null;
+      updateSourceButtons();
+      drawStageFrame();
+    } else {
+      startCamera();
+    }
+  };
+
+  el('btnFreeze').onclick = () => {
+    if (state.source === 'camera' && video.videoWidth > 0) {
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      const cx = c.getContext('2d');
+      cx.translate(c.width, 0);
+      cx.scale(-1, 1);
+      cx.drawImage(video, 0, 0, c.width, c.height);
+      frozenCanvas = c;
+      state.source = 'frozen';
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      updateSourceButtons();
+      drawStageFrame();
+      if (state.tab === 'card' && state.cardIncludePhoto) renderCard();
+    } else if (state.source === 'frozen') {
+      state.source = 'camera';
+      frozenCanvas = null;
+      updateSourceButtons();
+      startCameraLoop();
+    }
+  };
+
+  function handlePhotoFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    stopCamera();
+    showCamNotice('');
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        uploadedImage = img;
+        frozenCanvas = null;
+        state.source = 'photo';
+        state.zoom = 1;
+        state.offsetX = 0;
+        state.offsetY = 0;
+        el('sliderZoom').value = '1';
+        el('sliderShiftY').value = '0';
+        updateSourceButtons();
+        drawStageFrame();
+        if (state.tab === 'card' && state.cardIncludePhoto) renderCard();
+      };
+      img.setAttribute('src', String(ev.target.result));
+    };
+    reader.readAsDataURL(file);
+  }
+
+  el('btnPhoto').onclick = () => el('photoInput').click();
+  el('photoInput').onchange = e => {
+    handlePhotoFile(e.target.files?.[0]);
+    e.target.value = '';
+  };
+
+  // Drag & drop photo onto stage frame
+  const stageFrame = el('stageFrame');
+  ['dragenter', 'dragover'].forEach(evt => {
+    stageFrame.addEventListener(evt, e => {
+      e.preventDefault();
+      stageFrame.classList.add('is-dragover');
+      el('dropOverlay').hidden = false;
+    });
+  });
+  ['dragleave', 'drop'].forEach(evt => {
+    stageFrame.addEventListener(evt, e => {
+      e.preventDefault();
+      if (evt === 'drop' || !stageFrame.contains(e.relatedTarget)) {
+        stageFrame.classList.remove('is-dragover');
+        el('dropOverlay').hidden = true;
+      }
+    });
+  });
+  stageFrame.addEventListener('drop', e => {
+    const file = e.dataTransfer?.files?.[0];
+    if (file) handlePhotoFile(file);
+  });
+
+  // Pointer drag to center face
+  let dragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let startOffX = 0;
+  let startOffY = 0;
+  stageFrame.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    startOffX = state.offsetX;
+    startOffY = state.offsetY;
+    stageFrame.setPointerCapture(e.pointerId);
+  });
+  stageFrame.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const rect = stageFrame.getBoundingClientRect();
+    state.offsetX = Math.max(-0.4, Math.min(0.4, startOffX + (e.clientX - dragStartX) / Math.max(1, rect.width)));
+    state.offsetY = Math.max(-0.35, Math.min(0.35, startOffY + (e.clientY - dragStartY) / Math.max(1, rect.height)));
+    el('sliderShiftY').value = state.offsetY.toFixed(2);
+    drawStageFrame();
+  });
+  stageFrame.addEventListener('pointerup', () => { dragging = false; });
+  stageFrame.addEventListener('pointercancel', () => { dragging = false; });
+
+  // Built-in artistic neutral portrait sample (rendered on canvas)
+  function drawSamplePortrait(ctx, w, h) {
+    // Soft studio neutral warm-beige backdrop
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#F1ECE4');
+    bg.addColorStop(0.55, '#E7E0D5');
+    bg.addColorStop(1, '#DBD2C5');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle soft window light halo behind head
+    const halo = ctx.createRadialGradient(w * 0.5, h * 0.36, w * 0.05, w * 0.5, h * 0.36, w * 0.45);
+    halo.addColorStop(0, 'rgba(255, 252, 245, 0.72)');
+    halo.addColorStop(1, 'rgba(255, 252, 245, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    const cx = w * 0.5;
+    const cy = h * 0.42;
+    const s = Math.min(w, h) / 900;
+
+    // Hair back silhouette (neutral soft espresso)
+    ctx.fillStyle = '#3B302C';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 18 * s, 210 * s, 255 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx - 208 * s, cy - 5 * s);
+    ctx.quadraticCurveTo(cx - 235 * s, cy + 210 * s, cx - 195 * s, cy + 315 * s);
+    ctx.lineTo(cx + 195 * s, cy + 315 * s);
+    ctx.quadraticCurveTo(cx + 235 * s, cy + 210 * s, cx + 208 * s, cy - 5 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Shoulders & neck base (neutral balanced skin tone so warm/cool drapes clearly shift perception)
+    const neckGrad = ctx.createLinearGradient(cx, cy + 160 * s, cx, cy + 430 * s);
+    neckGrad.addColorStop(0, '#D4AE97');
+    neckGrad.addColorStop(0.28, '#E3C3AE');
+    neckGrad.addColorStop(1, '#D7B39C');
+    ctx.fillStyle = neckGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - 62 * s, cy + 165 * s);
+    ctx.lineTo(cx - 66 * s, cy + 255 * s);
+    ctx.quadraticCurveTo(cx - 185 * s, cy + 295 * s, cx - 260 * s, cy + 420 * s);
+    ctx.lineTo(cx + 260 * s, cy + 420 * s);
+    ctx.quadraticCurveTo(cx + 185 * s, cy + 295 * s, cx + 66 * s, cy + 255 * s);
+    ctx.lineTo(cx + 62 * s, cy + 165 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle clavicle shadows
+    ctx.strokeStyle = 'rgba(155, 112, 92, 0.24)';
+    ctx.lineWidth = 4 * s;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 28 * s, cy + 305 * s);
+    ctx.quadraticCurveTo(cx - 95 * s, cy + 312 * s, cx - 155 * s, cy + 292 * s);
+    ctx.moveTo(cx + 28 * s, cy + 305 * s);
+    ctx.quadraticCurveTo(cx + 95 * s, cy + 312 * s, cx + 155 * s, cy + 292 * s);
+    ctx.stroke();
+
+    // Ears
+    ctx.fillStyle = '#E0BDA7';
+    ctx.beginPath();
+    ctx.ellipse(cx - 148 * s, cy + 8 * s, 22 * s, 40 * s, -0.1, 0, Math.PI * 2);
+    ctx.ellipse(cx + 148 * s, cy + 8 * s, 22 * s, 40 * s, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Chin shadow on neck
+    ctx.fillStyle = 'rgba(148, 102, 82, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 195 * s, 68 * s, 32 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Face oval with gentle 3D daylight modeling
+    const faceGrad = ctx.createRadialGradient(cx - 16 * s, cy - 26 * s, 18 * s, cx, cy + 6 * s, 195 * s);
+    faceGrad.addColorStop(0, '#F0D7C5');
+    faceGrad.addColorStop(0.58, '#E6C6B0');
+    faceGrad.addColorStop(1, '#D6AE96');
+    ctx.fillStyle = faceGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 178 * s);
+    ctx.bezierCurveTo(cx + 128 * s, cy - 178 * s, cx + 152 * s, cy - 68 * s, cx + 144 * s, cy + 28 * s);
+    ctx.bezierCurveTo(cx + 132 * s, cy + 122 * s, cx + 68 * s, cy + 188 * s, cx, cy + 192 * s);
+    ctx.bezierCurveTo(cx - 68 * s, cy + 188 * s, cx - 132 * s, cy + 122 * s, cx - 144 * s, cy + 28 * s);
+    ctx.bezierCurveTo(cx - 152 * s, cy - 68 * s, cx - 128 * s, cy - 178 * s, cx, cy - 178 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Very soft neutral cheek blush so undertone shift stays natural
+    for (const side of [-1, 1]) {
+      const blush = ctx.createRadialGradient(cx + side * 78 * s, cy + 38 * s, 4 * s, cx + side * 78 * s, cy + 38 * s, 46 * s);
+      blush.addColorStop(0, 'rgba(205, 134, 122, 0.22)');
+      blush.addColorStop(1, 'rgba(205, 134, 122, 0)');
+      ctx.fillStyle = blush;
+      ctx.beginPath();
+      ctx.arc(cx + side * 78 * s, cy + 38 * s, 46 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Soft side-swept hair bangs
+    ctx.fillStyle = '#3B302C';
+    ctx.beginPath();
+    ctx.moveTo(cx - 158 * s, cy - 12 * s);
+    ctx.quadraticCurveTo(cx - 142 * s, cy - 165 * s, cx - 12 * s, cy - 186 * s);
+    ctx.quadraticCurveTo(cx - 38 * s, cy - 95 * s, cx - 128 * s, cy - 18 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx + 158 * s, cy - 12 * s);
+    ctx.quadraticCurveTo(cx + 145 * s, cy - 165 * s, cx + 10 * s, cy - 188 * s);
+    ctx.quadraticCurveTo(cx + 42 * s, cy - 102 * s, cx + 128 * s, cy - 16 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Hair sheen highlight
+    ctx.strokeStyle = 'rgba(255, 240, 224, 0.14)';
+    ctx.lineWidth = 10 * s;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 35 * s, 165 * s, -Math.PI * 0.72, -Math.PI * 0.28);
+    ctx.stroke();
+
+    // Eyebrows
+    ctx.strokeStyle = '#4A3A33';
+    ctx.lineWidth = 8.5 * s;
+    ctx.lineCap = 'round';
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + side * 28 * s, cy - 42 * s);
+      ctx.quadraticCurveTo(cx + side * 66 * s, cy - 56 * s, cx + side * 102 * s, cy - 39 * s);
+      ctx.stroke();
+    }
+
+    // Eyes (calm natural gaze)
+    for (const side of [-1, 1]) {
+      const ex = cx + side * 60 * s;
+      const ey = cy - 4 * s;
+      // Upper crease
+      ctx.strokeStyle = 'rgba(130, 88, 70, 0.28)';
+      ctx.lineWidth = 2.4 * s;
+      ctx.beginPath();
+      ctx.moveTo(ex - 26 * s, ey - 14 * s);
+      ctx.quadraticCurveTo(ex, ey - 24 * s, ex + 26 * s, ey - 12 * s);
+      ctx.stroke();
+
+      // Sclera
+      ctx.fillStyle = '#F7F3EF';
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, 24 * s, 13 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Neutral espresso iris
+      const iris = ctx.createRadialGradient(ex, ey, 2 * s, ex, ey, 12 * s);
+      iris.addColorStop(0, '#1D1817');
+      iris.addColorStop(0.55, '#4A3730');
+      iris.addColorStop(1, '#31231E');
+      ctx.fillStyle = iris;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 11.5 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Catchlight dot
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.arc(ex - 4 * s, ey - 4 * s, 3.2 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Upper lash line
+      ctx.strokeStyle = '#2B211E';
+      ctx.lineWidth = 4.6 * s;
+      ctx.beginPath();
+      ctx.moveTo(ex - 27 * s, ey + 1 * s);
+      ctx.quadraticCurveTo(ex, ey - 17 * s, ex + 27 * s, ey + 2 * s);
+      ctx.stroke();
+    }
+
+    // Nose bridge & soft tip
+    ctx.fillStyle = 'rgba(255, 246, 236, 0.34)';
+    ctx.beginPath();
+    ctx.ellipse(cx - 2 * s, cy + 28 * s, 7 * s, 44 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 102, 82, 0.34)';
+    ctx.lineWidth = 3.2 * s;
+    ctx.beginPath();
+    ctx.moveTo(cx - 18 * s, cy + 68 * s);
+    ctx.quadraticCurveTo(cx, cy + 80 * s, cx + 18 * s, cy + 68 * s);
+    ctx.stroke();
+
+    // Bare natural lips
+    const lipGrad = ctx.createLinearGradient(cx, cy + 102 * s, cx, cy + 138 * s);
+    lipGrad.addColorStop(0, '#C88B83');
+    lipGrad.addColorStop(0.55, '#BD7D75');
+    lipGrad.addColorStop(1, '#CE958E');
+    ctx.fillStyle = lipGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - 42 * s, cy + 114 * s);
+    ctx.quadraticCurveTo(cx - 18 * s, cy + 99 * s, cx, cy + 107 * s);
+    ctx.quadraticCurveTo(cx + 18 * s, cy + 99 * s, cx + 42 * s, cy + 114 * s);
+    ctx.quadraticCurveTo(cx + 18 * s, cy + 139 * s, cx, cy + 139 * s);
+    ctx.quadraticCurveTo(cx - 18 * s, cy + 139 * s, cx - 42 * s, cy + 114 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(130, 68, 62, 0.42)';
+    ctx.lineWidth = 2.4 * s;
+    ctx.beginPath();
+    ctx.moveTo(cx - 40 * s, cy + 114 * s);
+    ctx.quadraticCurveTo(cx, cy + 119 * s, cx + 40 * s, cy + 114 * s);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawUserMedia(ctx, w, h) {
+    let drawable = null;
+    let dw = 0;
+    let dh = 0;
+    let mirror = false;
+
+    if (state.source === 'camera' && video.videoWidth > 0) {
+      drawable = video;
+      dw = video.videoWidth;
+      dh = video.videoHeight;
+      mirror = true;
+    } else if (state.source === 'frozen' && frozenCanvas) {
+      drawable = frozenCanvas;
+      dw = frozenCanvas.width;
+      dh = frozenCanvas.height;
+    } else if (state.source === 'photo' && uploadedImage) {
+      drawable = uploadedImage;
+      dw = uploadedImage.naturalWidth;
+      dh = uploadedImage.naturalHeight;
+    }
+
+    if (!drawable || !dw || !dh) {
+      drawSamplePortrait(ctx, w, h);
+      return;
+    }
+
+    ctx.save();
+    ctx.fillStyle = '#e8e1d6';
+    ctx.fillRect(0, 0, w, h);
+    ctx.filter = `brightness(${state.brightness.toFixed(2)})`;
+    const coverScale = Math.max(w / dw, h / dh) * state.zoom;
+    const drawW = dw * coverScale;
+    const drawH = dh * coverScale;
+    const dx = (w - drawW) / 2 + state.offsetX * w;
+    const dy = (h - drawH) / 2 + state.offsetY * h;
+    if (mirror) {
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(drawable, w - dx - drawW, dy, drawW, drawH);
+    } else {
+      ctx.drawImage(drawable, dx, dy, drawW, drawH);
+    }
+    ctx.restore();
+  }
+
+  // Draw draped fabric collar over lower frame & shoulders
+  function drawDrapeShape(ctx, w, h, colorHex, sideClip) {
+    ctx.save();
+    if (sideClip === 'left') {
+      ctx.beginPath();
+      ctx.rect(0, 0, w / 2, h);
+      ctx.clip();
+    } else if (sideClip === 'right') {
+      ctx.beginPath();
+      ctx.rect(w / 2, 0, w / 2, h);
+      ctx.clip();
+    }
+
+    // Soft draped shoulder fabric collar framing the face & neck
+    const cx = w * 0.5;
+    const neckY = h * 0.665;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.665);
+    ctx.quadraticCurveTo(w * 0.18, h * 0.655, cx - w * 0.175, neckY);
+    ctx.quadraticCurveTo(cx, h * 0.775, cx + w * 0.175, neckY);
+    ctx.quadraticCurveTo(w * 0.82, h * 0.655, w, h * 0.665);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+
+    ctx.fillStyle = colorHex;
+    ctx.fill();
+
+    // Silk diagonal drape folds & subtle sheen
+    ctx.save();
+    ctx.clip();
+    const sheen = ctx.createLinearGradient(0, h * 0.62, w, h);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.16)');
+    sheen.addColorStop(0.28, 'rgba(0,0,0,0.06)');
+    sheen.addColorStop(0.5, 'rgba(255,255,255,0.11)');
+    sheen.addColorStop(0.76, 'rgba(0,0,0,0.08)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0.08)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, h * 0.62, w, h * 0.39);
+
+    // Subtle fabric fold strokes
+    ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+    ctx.lineWidth = Math.max(2, w * 0.007);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.14, h * 0.68);
+    ctx.quadraticCurveTo(w * 0.22, h * 0.84, w * 0.09, h * 1.02);
+    ctx.moveTo(w * 0.86, h * 0.68);
+    ctx.quadraticCurveTo(w * 0.78, h * 0.84, w * 0.91, h * 1.02);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = Math.max(1.5, w * 0.004);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.25, h * 0.72);
+    ctx.quadraticCurveTo(w * 0.33, h * 0.87, w * 0.22, h * 1.02);
+    ctx.moveTo(w * 0.75, h * 0.72);
+    ctx.quadraticCurveTo(w * 0.67, h * 0.87, w * 0.78, h * 1.02);
+    ctx.stroke();
+    ctx.restore();
+
+    // Subtle side vertical fabric strips (like salon shoulder drapes)
+    ctx.save();
+    ctx.fillStyle = colorHex;
+    ctx.globalAlpha = 0.22;
+    ctx.fillRect(0, 0, w * 0.048, h * 0.68);
+    ctx.fillRect(w * 0.952, 0, w * 0.048, h * 0.68);
+    ctx.restore();
+
+    // Crisp inner collar shadow
+    ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+    ctx.lineWidth = Math.max(2, w * 0.004);
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.665);
+    ctx.quadraticCurveTo(w * 0.18, h * 0.655, cx - w * 0.175, neckY);
+    ctx.quadraticCurveTo(cx, h * 0.775, cx + w * 0.175, neckY);
+    ctx.quadraticCurveTo(w * 0.82, h * 0.655, w, h * 0.665);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function makeMetalGradient(ctx, x0, y0, x1, y1, type) {
+    const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+    if (type === 'gold') {
+      grad.addColorStop(0, '#FFF1B8');
+      grad.addColorStop(0.28, '#E0B85A');
+      grad.addColorStop(0.55, '#B4832D');
+      grad.addColorStop(0.8, '#F0CE73');
+      grad.addColorStop(1, '#9E7022');
+    } else {
+      grad.addColorStop(0, '#FFFFFF');
+      grad.addColorStop(0.28, '#D2D9E2');
+      grad.addColorStop(0.55, '#8F9AA8');
+      grad.addColorStop(0.8, '#EDF1F5');
+      grad.addColorStop(1, '#788290');
+    }
+    return grad;
+  }
+
+  function drawJewelryOverlay(ctx, w, h, mode) {
+    if (mode === 'none') return;
+    const cx = w * 0.5;
+    const earY = h * 0.466;
+    const earSpan = w * 0.174;
+    const r = w * 0.025;
+
+    const drawEarring = (side, metal) => {
+      const ex = cx + side * earSpan;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.22)';
+      ctx.shadowBlur = w * 0.01;
+      ctx.shadowOffsetY = w * 0.004;
+      // Refined hoop ring at earlobe
+      ctx.strokeStyle = makeMetalGradient(ctx, ex - r, earY - r, ex + r, earY + r, metal);
+      ctx.lineWidth = w * 0.0085;
+      ctx.beginPath();
+      ctx.arc(ex, earY + r * 0.35, r, 0, Math.PI * 2);
+      ctx.stroke();
+      // Delicate drop bead accent
+      ctx.fillStyle = makeMetalGradient(ctx, ex - r * 0.42, earY + r * 1.4, ex + r * 0.42, earY + r * 2.1, metal);
+      ctx.beginPath();
+      ctx.arc(ex, earY + r * 1.72, r * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const drawNecklaceArc = (metal, sideClip) => {
+      ctx.save();
+      if (sideClip === 'left') {
+        ctx.beginPath();
+        ctx.rect(0, 0, cx, h);
+        ctx.clip();
+      } else if (sideClip === 'right') {
+        ctx.beginPath();
+        ctx.rect(cx, 0, cx, h);
+        ctx.clip();
+      }
+      ctx.shadowColor = 'rgba(0,0,0,0.18)';
+      ctx.shadowBlur = w * 0.009;
+      ctx.shadowOffsetY = w * 0.003;
+      ctx.strokeStyle = makeMetalGradient(ctx, cx - w * 0.17, h * 0.65, cx + w * 0.17, h * 0.75, metal);
+      ctx.lineWidth = w * 0.0095;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - w * 0.165, h * 0.672);
+      ctx.quadraticCurveTo(cx, h * 0.742, cx + w * 0.165, h * 0.672);
+      ctx.stroke();
+      // Center medallion charm
+      ctx.fillStyle = makeMetalGradient(ctx, cx - w * 0.022, h * 0.695, cx + w * 0.022, h * 0.74, metal);
+      ctx.beginPath();
+      ctx.arc(cx, h * 0.718, w * 0.017, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    if (mode === 'gold') {
+      drawEarring(-1, 'gold');
+      drawEarring(1, 'gold');
+      drawNecklaceArc('gold', null);
+    } else if (mode === 'silver') {
+      drawEarring(-1, 'silver');
+      drawEarring(1, 'silver');
+      drawNecklaceArc('silver', null);
+    } else if (mode === 'both') {
+      drawEarring(-1, 'gold');
+      drawEarring(1, 'silver');
+      drawNecklaceArc('gold', 'left');
+      drawNecklaceArc('silver', 'right');
+      ctx.save();
+      ctx.font = `700 ${Math.round(w * 0.026)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      const pillY = h * 0.565;
+      drawPillTag(ctx, w * 0.19, pillY, currentLang() === 'zh-TW' ? '暖金' : 'GOLD', '#F9EFC7', '#6E5015', w);
+      drawPillTag(ctx, w * 0.81, pillY, currentLang() === 'zh-TW' ? '冷銀' : 'SILVER', '#EDF1F5', '#3E4754', w);
+      ctx.restore();
+    }
+  }
+
+  function drawPillTag(ctx, cx, cy, label, bg, ink, w) {
+    const padX = w * 0.026;
+    const h = w * 0.052;
+    const tw = ctx.measureText(label).width;
+    const bw = tw + padX * 2;
+    roundRect(ctx, cx - bw / 2, cy - h / 2, bw, h, h / 2);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+    ctx.lineWidth = Math.max(1, w * 0.002);
+    ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, cy + 1);
+  }
+
+  function drawStageFrame() {
+    const w = stageCanvas.width;
+    const h = stageCanvas.height;
+    stageCtx.clearRect(0, 0, w, h);
+
+    if (state.source === 'sample') {
+      stageCtx.save();
+      stageCtx.filter = `brightness(${state.brightness.toFixed(2)})`;
+      stageCtx.translate(w / 2 + state.offsetX * w, h / 2 + state.offsetY * h);
+      stageCtx.scale(state.zoom, state.zoom);
+      stageCtx.translate(-w / 2, -h / 2);
+      drawSamplePortrait(stageCtx, w, h);
+      stageCtx.restore();
+    } else {
+      drawUserMedia(stageCtx, w, h);
+    }
+
+    // Draw color drape frame(s)
+    if (state.compareMode === 'split') {
+      const leftColor = SEASONS[state.splitLeft].swatches[1].hex;
+      const rightColor = SEASONS[state.splitRight].swatches[2].hex;
+      drawDrapeShape(stageCtx, w, h, leftColor, 'left');
+      drawDrapeShape(stageCtx, w, h, rightColor, 'right');
+
+      // Crisp split divider line
+      stageCtx.save();
+      stageCtx.strokeStyle = 'rgba(255,255,255,0.92)';
+      stageCtx.lineWidth = 4;
+      stageCtx.beginPath();
+      stageCtx.moveTo(w / 2, 0);
+      stageCtx.lineTo(w / 2, h);
+      stageCtx.stroke();
+
+      // Season corner badges
+      stageCtx.font = `700 ${Math.round(w * 0.028)}px system-ui, sans-serif`;
+      stageCtx.textAlign = 'center';
+      const lang = currentLang();
+      drawPillTag(stageCtx, w * 0.25, h * 0.855, SEASONS[state.splitLeft][lang].name, 'rgba(255,255,255,0.9)', '#2b2623', w);
+      drawPillTag(stageCtx, w * 0.75, h * 0.855, SEASONS[state.splitRight][lang].name, 'rgba(255,255,255,0.9)', '#2b2623', w);
+      stageCtx.restore();
+    } else {
+      drawDrapeShape(stageCtx, w, h, currentSwatch().hex, null);
+    }
+
+    // Jewelry contrast check
+    drawJewelryOverlay(stageCtx, w, h, state.jewelry);
+
+    // Optional soft face oval guide
+    if (state.showGuide) {
+      stageCtx.save();
+      stageCtx.strokeStyle = 'rgba(255, 255, 255, 0.56)';
+      stageCtx.lineWidth = 2.5;
+      stageCtx.setLineDash([10, 10]);
+      stageCtx.beginPath();
+      stageCtx.ellipse(w * 0.5, h * 0.415, w * 0.22, h * 0.225, 0, 0, Math.PI * 2);
+      stageCtx.stroke();
+      stageCtx.restore();
+    }
+  }
+
+  // 5-Question Quiz Rendering & Scoring
+  function renderQuiz() {
+    const lang = currentLang();
+    const pack = t();
+    const list = el('quizList');
+    list.textContent = '';
+
+    QUIZ_QUESTIONS.forEach((q, idx) => {
+      const card = document.createElement('article');
+      card.className = 'quiz-card';
+      const title = document.createElement('h3');
+      title.className = 'quiz-q-title';
+      title.textContent = `${idx + 1}. ${q[lang].prompt}`;
+      const hint = document.createElement('p');
+      hint.className = 'quiz-q-hint';
+      hint.textContent = q[lang].hint;
+      const optsWrap = document.createElement('div');
+      optsWrap.className = 'quiz-options';
+
+      for (const opt of q.options) {
+        const selected = state.quizAnswers[q.id] === opt.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt' + (selected ? ' is-selected' : '');
+        btn.setAttribute('aria-pressed', String(selected));
+        const dot = document.createElement('span');
+        dot.className = 'opt-dot';
+        dot.style.background = opt.dot;
+        const txt = document.createElement('span');
+        txt.textContent = opt[lang];
+        btn.append(dot, txt);
+        btn.onclick = () => {
+          state.quizAnswers[q.id] = opt.id;
+          const res = computeQuizResult(state.quizAnswers);
+          if (res.complete) {
+            state.season = res.primary;
+            state.swatchIndex = 1;
+            state.cardSeason = res.primary;
+            state.cardSeasonManual = false;
+            renderSeasonGrid();
+            renderSwatchGrid();
+            el('cardSeasonSelect').value = state.cardSeason;
+            drawStageFrame();
+          }
+          saveState();
+          renderQuiz();
+        };
+        optsWrap.appendChild(btn);
+      }
+      card.append(title, hint, optsWrap);
+      list.appendChild(card);
+    });
+
+    const result = computeQuizResult(state.quizAnswers);
+    const pct = Math.round((result.answered / QUIZ_QUESTIONS.length) * 100);
+    el('quizProgressFill').style.width = `${pct}%`;
+    el('quizProgressText').textContent = `${result.answered} / ${QUIZ_QUESTIONS.length}`;
+
+    const box = el('quizResultBox');
+    if (result.answered === 0) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const pSeason = SEASONS[result.primary];
+    const sSeason = SEASONS[result.secondary];
+    el('resultSeasonName').textContent = pSeason[lang].full;
+    el('resultTagline').textContent = pSeason[lang].tagline;
+    el('resultPartialNote').hidden = result.complete;
+
+    let toneLabel = pack.quizUndertoneNeutral;
+    if (result.undertoneWarmPct >= 58) toneLabel = `${pack.quizUndertoneWarm} ${result.undertoneWarmPct}%`;
+    else if (result.undertoneWarmPct <= 42) toneLabel = `${pack.quizUndertoneCool} ${100 - result.undertoneWarmPct}%`;
+    el('resultToneBadge').textContent = toneLabel;
+
+    const bars = el('resultBars');
+    bars.textContent = '';
+    for (const sId of SEASON_ORDER) {
+      const row = document.createElement('div');
+      row.className = 'res-bar-row';
+      const lbl = document.createElement('span');
+      lbl.textContent = SEASONS[sId][lang].name;
+      const track = document.createElement('div');
+      track.className = 'res-track';
+      const fill = document.createElement('div');
+      fill.className = 'res-fill';
+      fill.style.width = `${result.percentages[sId]}%`;
+      fill.style.background = SEASONS[sId].accent;
+      track.appendChild(fill);
+      const num = document.createElement('span');
+      num.className = 'res-pct';
+      num.textContent = `${result.percentages[sId]}%`;
+      row.append(lbl, track, num);
+      bars.appendChild(row);
+    }
+    el('resultSecondary').textContent = `${pack.quizSecondaryLabel}: ${sSeason[lang].name} (${result.percentages[result.secondary]}%)`;
+  }
+
+  el('btnResetQuiz').onclick = () => {
+    state.quizAnswers = {};
+    saveState();
+    renderQuiz();
+  };
+  el('btnApplyResult').onclick = () => {
+    const res = computeQuizResult(state.quizAnswers);
+    state.season = res.primary;
+    state.swatchIndex = 1;
+    setCompareMode('single');
+    renderSeasonGrid();
+    renderSwatchGrid();
+    drawStageFrame();
+    setTab('drape');
+  };
+  el('btnResultToCard').onclick = () => {
+    const res = computeQuizResult(state.quizAnswers);
+    state.cardSeason = res.primary;
+    state.cardSeasonManual = false;
+    el('cardSeasonSelect').value = state.cardSeason;
+    saveState();
+    setTab('card');
+  };
+
+  // Shareable PNG Color Card generator
+  el('cardSeasonSelect').onchange = e => {
+    state.cardSeason = validSeason(e.target.value);
+    state.cardSeasonManual = true;
+    saveState();
+    renderCard();
+  };
+  el('cardLabelInput').value = state.cardLabel;
+  el('cardLabelInput').oninput = e => {
+    state.cardLabel = e.target.value.slice(0, 28);
+    saveState();
+    renderCard();
+  };
+  el('ratioPost').onclick = () => {
+    state.cardRatio = 'post';
+    el('ratioPost').classList.add('is-active');
+    el('ratioStory').classList.remove('is-active');
+    saveState();
+    renderCard();
+  };
+  el('ratioStory').onclick = () => {
+    state.cardRatio = 'story';
+    el('ratioStory').classList.add('is-active');
+    el('ratioPost').classList.remove('is-active');
+    saveState();
+    renderCard();
+  };
+  el('chkCardPhoto').onchange = e => {
+    state.cardIncludePhoto = e.target.checked;
+    renderCard();
+  };
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    const words = text.split('');
+    const lines = [];
+    let cur = '';
+    for (const ch of words) {
+      const test = cur + ch;
+      if (ctx.measureText(test).width > maxWidth && cur) {
+        if (ch === ' ') {
+          lines.push(cur.trim());
+          cur = '';
+          continue;
+        }
+        const lastSpace = cur.lastIndexOf(' ');
+        if (lastSpace > 4 && /[A-Za-z]/.test(ch)) {
+          lines.push(cur.slice(0, lastSpace));
+          cur = cur.slice(lastSpace + 1) + ch;
+        } else {
+          lines.push(cur);
+          cur = ch;
+        }
+      } else {
+        cur = test;
+      }
+    }
+    if (cur.trim()) lines.push(cur.trim());
+    return lines;
+  }
+
+  function renderCard() {
+    const lang = currentLang();
+    const pack = t();
+    const season = SEASONS[state.cardSeason];
+    const info = season[lang];
+    const isStory = state.cardRatio === 'story';
+    const W = 1080;
+    const H = isStory ? 1920 : 1350;
+    cardCanvas.width = W;
+    cardCanvas.height = H;
+    const ctx = cardCtx;
+
+    // Background gradient
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, season.posterBgTop);
+    bg.addColorStop(1, season.posterBgBottom);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle soft accent glow circles
+    ctx.save();
+    ctx.globalAlpha = 0.14;
+    ctx.fillStyle = season.accent;
+    ctx.beginPath();
+    ctx.arc(W * 0.92, H * 0.08, 260, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(W * 0.05, H * 0.93, 220, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Inner editorial paper frame
+    const pad = 54;
+    const cardW = W - pad * 2;
+    const cardH = H - pad * 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(43, 38, 35, 0.08)';
+    ctx.shadowBlur = 40;
+    ctx.shadowOffsetY = 16;
+    roundRect(ctx, pad, pad, cardW, cardH, 36);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.fill();
+    ctx.restore();
+    roundRect(ctx, pad, pad, cardW, cardH, 36);
+    ctx.strokeStyle = 'rgba(43, 38, 35, 0.08)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const innerX = pad + 56;
+    const innerW = cardW - 112;
+    let y = pad + (isStory ? 84 : 62);
+
+    // Kicker header
+    ctx.fillStyle = season.accent;
+    ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('PERSONAL COLOR · FOUR SEASONS', innerX, y);
+    if (state.cardLabel.trim()) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = season.muted;
+      ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+      ctx.fillText(state.cardLabel.trim(), innerX + innerW, y);
+    }
+    y += isStory ? 62 : 48;
+
+    // Optional embedded portrait (arch frame)
+    if (state.cardIncludePhoto) {
+      const pSize = isStory ? 260 : 184;
+      const px = W / 2 - pSize / 2;
+      ctx.save();
+      roundRect(ctx, px, y, pSize, pSize * 1.08, pSize / 2);
+      ctx.clip();
+      if (state.source === 'sample') {
+        const temp = document.createElement('canvas');
+        temp.width = stageCanvas.width;
+        temp.height = stageCanvas.height;
+        const tx = temp.getContext('2d');
+        drawSamplePortrait(tx, temp.width, temp.height);
+        ctx.drawImage(temp, px, y, pSize, pSize * 1.08);
+      } else {
+        ctx.drawImage(stageCanvas, 0, 0, stageCanvas.width, stageCanvas.height * 0.85, px, y, pSize, pSize * 1.08);
+      }
+      ctx.restore();
+      roundRect(ctx, px, y, pSize, pSize * 1.08, pSize / 2);
+      ctx.strokeStyle = season.accent;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      y += pSize * 1.08 + (isStory ? 44 : 26);
+    }
+
+    // Season Hero Title
+    ctx.textAlign = state.cardIncludePhoto ? 'center' : 'left';
+    const titleX = state.cardIncludePhoto ? W / 2 : innerX;
+    ctx.fillStyle = season.ink;
+    ctx.font = `800 ${state.cardIncludePhoto ? (isStory ? 64 : 52) : (isStory ? 72 : 58)}px system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif`;
+    ctx.fillText(info.full, titleX, y);
+    y += (state.cardIncludePhoto ? (isStory ? 78 : 64) : (isStory ? 88 : 72));
+
+    ctx.fillStyle = season.accent;
+    ctx.font = `700 ${isStory ? 29 : 25}px system-ui, -apple-system, sans-serif`;
+    ctx.fillText(info.short, titleX, y);
+    y += isStory ? 52 : 40;
+
+    ctx.fillStyle = season.muted;
+    ctx.font = `500 ${isStory ? 26 : 23}px system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif`;
+    const tagLines = wrapLines(ctx, info.tagline, innerW).slice(0, 2);
+    for (const line of tagLines) {
+      ctx.fillText(line, titleX, y);
+      y += isStory ? 38 : 32;
+    }
+    y += isStory ? 44 : 28;
+
+    // 3 Metric Sliders (Undertone / Depth / Clarity)
+    const meterRows = [
+      { label: pack.cardMetricTone, left: pack.cardCool, right: pack.cardWarm, val: season.metrics.undertone },
+      { label: pack.cardMetricValue, left: pack.cardDeep, right: pack.cardLight, val: season.metrics.value },
+      { label: pack.cardMetricChroma, left: pack.cardSoft, right: pack.cardClear, val: season.metrics.chroma }
+    ];
+    ctx.textAlign = 'left';
+    for (const m of meterRows) {
+      ctx.fillStyle = season.ink;
+      ctx.font = '700 22px system-ui, sans-serif';
+      ctx.fillText(m.label, innerX, y);
+      const trackX = innerX + 168;
+      const trackW = innerW - 310;
+      const trackY = y + 10;
+      ctx.fillStyle = season.muted;
+      ctx.font = '600 19px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(m.left, trackX - 16, y + 2);
+      ctx.textAlign = 'left';
+      ctx.fillText(m.right, trackX + trackW + 16, y + 2);
+
+      roundRect(ctx, trackX, trackY, trackW, 12, 6);
+      ctx.fillStyle = 'rgba(43, 38, 35, 0.1)';
+      ctx.fill();
+
+      const knobX = trackX + (trackW * m.val) / 100;
+      ctx.fillStyle = season.accent;
+      ctx.beginPath();
+      ctx.arc(knobX, trackY + 6, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      y += isStory ? 54 : 44;
+    }
+
+    y += isStory ? 44 : 26;
+
+    // Best 8 Swatches Grid (4 × 2)
+    ctx.fillStyle = season.ink;
+    ctx.font = '800 26px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(pack.cardBestHeading, innerX, y);
+    y += 44;
+
+    const gap = 18;
+    const swW = (innerW - gap * 3) / 4;
+    const swH = isStory ? 128 : (state.cardIncludePhoto ? 86 : 108);
+    season.swatches.forEach((sw, idx) => {
+      const col = idx % 4;
+      const row = Math.floor(idx / 4);
+      const sx = innerX + col * (swW + gap);
+      const sy = y + row * (swH + 62);
+      roundRect(ctx, sx, sy, swW, swH, 18);
+      ctx.fillStyle = sw.hex;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.09)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = season.ink;
+      ctx.font = '700 20px system-ui, "PingFang TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(sw[lang], sx + swW / 2, sy + swH + 10);
+      ctx.fillStyle = season.muted;
+      ctx.font = '500 17px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillText(sw.hex, sx + swW / 2, sy + swH + 34);
+    });
+    y += 2 * (swH + 62) + (isStory ? 42 : 20);
+
+    // Avoid 4 Swatches Row
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#8B3A3A';
+    ctx.font = '800 25px system-ui, sans-serif';
+    ctx.fillText(pack.cardAvoidHeading, innerX, y);
+    y += 42;
+
+    const avH = isStory ? 96 : (state.cardIncludePhoto ? 64 : 76);
+    season.avoid.forEach((sw, idx) => {
+      const sx = innerX + idx * (swW + gap);
+      roundRect(ctx, sx, y, swW, avH, 16);
+      ctx.fillStyle = sw.hex;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Subtle diagonal avoid slash
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(sx + 16, y + avH - 14);
+      ctx.lineTo(sx + swW - 16, y + 14);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(139,58,58,0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(sx + 16, y + avH - 14);
+      ctx.lineTo(sx + swW - 16, y + 14);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = season.ink;
+      ctx.font = '600 18px system-ui, "PingFang TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(sw[lang], sx + swW / 2, y + avH + 10);
+    });
+    y += avH + (isStory ? 68 : 48);
+
+    // Quick styling notes box
+    const noteH = isStory ? 186 : (state.cardIncludePhoto ? 132 : 148);
+    roundRect(ctx, innerX, y, innerW, noteH, 20);
+    ctx.fillStyle = season.accentSoft;
+    ctx.fill();
+    ctx.textAlign = 'left';
+    const ny = y + (isStory ? 28 : 22);
+    const stepY = isStory ? 46 : (state.cardIncludePhoto ? 34 : 38);
+    const rows = [
+      [pack.cardJewelryLabel, info.jewelry],
+      [pack.cardHairLabel, info.hair],
+      [pack.cardLipLabel, info.lip]
+    ];
+    rows.forEach(([k, v], i) => {
+      ctx.fillStyle = season.accent;
+      ctx.font = '800 20px system-ui, sans-serif';
+      ctx.fillText(k, innerX + 26, ny + i * stepY);
+      ctx.fillStyle = season.ink;
+      ctx.font = '600 20px system-ui, "PingFang TC", sans-serif';
+      ctx.fillText(v, innerX + 148, ny + i * stepY, innerW - 170);
+    });
+
+    // Footer signature
+    const footY = pad + cardH - 52;
+    ctx.fillStyle = season.muted;
+    ctx.font = '600 19px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(pack.cardLocalStamp, innerX, footY);
+    ctx.textAlign = 'right';
+    ctx.fillText('Personal Color · by TaiOne', innerX + innerW, footY);
+  }
+
+  function downloadCardPng() {
+    renderCard();
+    const url = cardCanvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.download = `personal-color-${state.cardSeason}-${state.cardRatio}.png`;
+    a.click();
+    showToast(t().shareCardDone);
+  }
+  el('btnDownloadCard').onclick = downloadCardPng;
+
+  el('btnShareCard').onclick = async () => {
+    renderCard();
+    const pack = t();
+    try {
+      const blob = await new Promise(resolve => cardCanvas.toBlob(resolve, 'image/png'));
+      const file = blob ? new File([blob], `personal-color-${state.cardSeason}.png`, { type: 'image/png' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: pack.appTitle,
+          text: `${SEASONS[state.cardSeason][currentLang()].full} — ${pack.appTitle}`
+        });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    downloadCardPng();
+  };
+
+  el('btnCopyPalette').onclick = async () => {
+    const lang = currentLang();
+    const season = SEASONS[state.cardSeason];
+    const lines = [
+      season[lang].full,
+      ...season.swatches.map(sw => `${sw[lang]} ${sw.hex}`),
+      `(${t().cardJewelryLabel}: ${season[lang].jewelry})`
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(lines);
+      showToast(t().cardPaletteCopied);
+    } catch {
+      showToast(season.swatches.map(s => s.hex).join(', '));
+    }
+  };
+
+  // Boot sequence
+  renderVersion();
+  syncJewelryButtons();
+  setCompareMode(state.compareMode);
+  if (state.cardRatio === 'story') {
+    el('ratioStory').classList.add('is-active');
+    el('ratioPost').classList.remove('is-active');
+  }
+  el('chkGuide').checked = state.showGuide;
+  translate();
+})();
+</script>
+</body>
+</html>

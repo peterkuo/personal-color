@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#faf7f2">
+  <meta name="apple-mobile-web-app-title" content="Personal Color">
+  <meta name="application-name" content="Personal Color">
+  <meta name="description" content="Private, 100% on-device four-season personal color draping studio. Try Spring, Summer, Autumn, and Winter drapes with gold/silver jewelry checks, a 5-question quiz, and downloadable PNG palette cards.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Personal Color — Four-Season Draping Studio">
+  <meta property="og:description" content="100% local, zero-upload personal color analysis with live camera or selfie draping, gold vs. silver checks, 5-question quiz, and IG/Threads PNG color cards.">
+  <title>Personal Color</title>
+  <!-- web:head -->
+  <link rel="canonical" href="https://peterkuo.github.io/personal-color/">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./palettes.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span data-text="errorBanner">Something unexpected happened. Your photos never leave this device.</span>
+    <div class="error-actions">
+      <button id="errReload" type="button" data-text="errorReload">Reload</button>
+      <button id="errReset" type="button" data-text="errorReset">Reset settings</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-line">
+          <strong id="appTitle" data-text="appTitle">Personal Color</strong>
+          <span class="privacy-pill" id="privacyPill" title="On-device only">
+            <span class="lock-dot" aria-hidden="true"></span>
+            <span class="privacy-full" data-text="privacyBadge">100% On-device · No uploads</span>
+            <span class="privacy-short" data-text="privacyShort">On-device only</span>
+          </span>
+        </div>
+        <small class="release" dir="ltr"><span id="version">v001</span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <div class="header-actions">
+        <button id="shareTop" class="ghost-btn share-btn" type="button" aria-label="Share">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span data-text="shareBtn">Share</span>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- LEFT COLUMN: Interactive Drape Stage -->
+      <section class="stage-column" aria-label="Color draping preview stage">
+        <div class="stage-frame" id="stageFrame">
+          <canvas id="stageCanvas" width="900" height="1080" aria-label="Live personal color draping preview"></canvas>
+          <video id="cameraVideo" playsinline autoplay muted hidden></video>
+          <div id="dropOverlay" class="drop-overlay" hidden>
+            <span data-text="dropHint">Drop a selfie here (stays strictly on your device)</span>
+          </div>
+          <div class="stage-top-meta">
+            <span id="sourceBadge" class="stage-chip" data-text="sampleBadge">Sample Model</span>
+          </div>
+          <button id="swatchReadout" class="swatch-readout" type="button" aria-label="Copy current swatch hex">
+            <span id="readoutDot" class="readout-dot" aria-hidden="true"></span>
+            <span id="readoutLabel" class="readout-text">Spring · Warm Ivory</span>
+            <code id="readoutHex" dir="ltr">#FFF5E1</code>
+          </button>
+        </div>
+
+        <p id="camNotice" class="cam-notice" role="status" hidden></p>
+
+        <!-- Primary Source & Compare Bar -->
+        <div class="stage-controls">
+          <div class="source-row" role="group" aria-label="Portrait source">
+            <button id="btnSample" class="ctrl-btn is-active" type="button" data-text="srcSample">Sample</button>
+            <button id="btnCamera" class="ctrl-btn" type="button" data-text="srcCamera">Camera</button>
+            <button id="btnFreeze" class="ctrl-btn" type="button" data-text="srcFreeze" hidden>Freeze</button>
+            <button id="btnPhoto" class="ctrl-btn" type="button" data-text="srcPhoto">Upload</button>
+            <input id="photoInput" type="file" accept="image/*" hidden>
+          </div>
+          <div class="mode-row">
+            <div class="segmented" role="group" aria-label="Compare mode">
+              <button id="modeSingle" class="seg-btn is-active" type="button" data-text="modeSingle">Single</button>
+              <button id="modeSplit" class="seg-btn" type="button" data-text="modeSplit">Split PK</button>
+            </div>
+            <button id="btnAdjustToggle" class="ctrl-btn subtle" type="button" aria-expanded="false" aria-controls="adjustDrawer" data-text="adjustBtn">Adjust</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Photo / Framing Adjustments -->
+        <div id="adjustDrawer" class="adjust-drawer" hidden>
+          <p class="drag-hint" data-text="dragHint">Drag photo to center your face</p>
+          <div class="slider-grid">
+            <label class="slider-field">
+              <span data-text="zoomLabel">Zoom</span>
+              <input id="sliderZoom" type="range" min="0.8" max="2.4" step="0.02" value="1">
+            </label>
+            <label class="slider-field">
+              <span data-text="lightLabel">Brightness</span>
+              <input id="sliderLight" type="range" min="0.8" max="1.25" step="0.01" value="1">
+            </label>
+            <label class="slider-field">
+              <span data-text="shiftYLabel">Vertical position</span>
+              <input id="sliderShiftY" type="range" min="-0.35" max="0.35" step="0.01" value="0">
+            </label>
+          </div>
+          <div class="adjust-footer">
+            <label class="toggle-inline">
+              <input id="chkGuide" type="checkbox" checked>
+              <span data-text="guideLabel">Face guide</span>
+            </label>
+            <button id="btnResetFit" class="text-btn" type="button" data-text="resetAdj">Reset fit</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Tabs for Drape / Quiz / Color Card -->
+      <section class="panel-column">
+        <nav class="tab-bar" role="tablist" aria-label="Workspace sections">
+          <button id="tabDrape" class="tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="panelDrape" data-text="tabDrape">Drape</button>
+          <button id="tabQuiz" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelQuiz" data-text="tabQuiz">5-Q Quiz</button>
+          <button id="tabCard" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelCard" data-text="tabCard">Color Card</button>
+        </nav>
+
+        <!-- TAB 1: Draping Controls -->
+        <div id="panelDrape" class="tab-panel" role="tabpanel" aria-labelledby="tabDrape">
+          <div class="card-block">
+            <div class="block-head">
+              <h2 data-text="seasonHeading">Four-season drapes</h2>
+              <button id="btnSwapSplit" class="text-btn" type="button" data-text="swapSplit" hidden>Swap</button>
+            </div>
+            <div id="singleSeasonRow" class="season-grid" role="group" aria-label="Select season"></div>
+            <div id="splitSeasonRow" class="split-selectors" hidden>
+              <label class="split-select">
+                <span data-text="splitLeftLabel">Left side</span>
+                <select id="selectSplitLeft"></select>
+              </label>
+              <label class="split-select">
+                <span data-text="splitRightLabel">Right side</span>
+                <select id="selectSplitRight"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="card-block">
+            <div class="block-head">
+              <h2 data-text="swatchHeading">Curated swatches</h2>
+              <div class="cycle-actions">
+                <button id="btnPrevSwatch" class="mini-btn" type="button" aria-label="Previous swatch">‹</button>
+                <button id="btnAutoCycle" class="mini-btn" type="button" aria-pressed="false" data-text="autoCycle">Auto cycle</button>
+                <button id="btnNextSwatch" class="mini-btn" type="button" aria-label="Next swatch">›</button>
+              </div>
+            </div>
+            <div id="swatchGrid" class="swatch-grid" role="listbox" aria-label="Season color swatches"></div>
+            <div class="fav-action-row">
+              <button id="btnFavorite" class="secondary-btn" type="button">
+                <span id="favHeart" aria-hidden="true">♡</span>
+                <span id="favBtnText" data-text="favoriteBtn">Save</span>
+              </button>
+              <button id="btnUndoFav" class="text-btn" type="button" hidden data-text="undoBtn">Undo</button>
+              <span id="seasonMetaBrief" class="season-brief"></span>
+            </div>
+          </div>
+
+          <div class="card-block">
+            <div class="block-head">
+              <h2 data-text="jewelryHeading">Gold / silver check</h2>
+            </div>
+            <div class="jewel-row" role="group" aria-label="Jewelry frame toggle">
+              <button class="jewel-btn is-active" type="button" data-jewel="none" data-text="jewelOff">Off</button>
+              <button class="jewel-btn" type="button" data-jewel="gold">
+                <span class="metal-dot gold" aria-hidden="true"></span>
+                <span data-text="jewelGold">Gold</span>
+              </button>
+              <button class="jewel-btn" type="button" data-jewel="silver">
+                <span class="metal-dot silver" aria-hidden="true"></span>
+                <span data-text="jewelSilver">Silver</span>
+              </button>
+              <button class="jewel-btn" type="button" data-jewel="both">
+                <span class="metal-dot both" aria-hidden="true"></span>
+                <span data-text="jewelBoth">Gold / Silver</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card-block favorites-block">
+            <div class="block-head">
+              <h2 data-text="favoritesLabel">Your saved best colors</h2>
+              <button id="btnClearFavs" class="text-btn" type="button" hidden data-text="clearFavorites">Clear</button>
+            </div>
+            <div id="favoritesStrip" class="favorites-strip"></div>
+          </div>
+
+          <div class="cta-row">
+            <button id="ctaToQuiz" class="primary-btn" type="button" data-text="goToQuizCta">Take the 5-question quiz →</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: 5-Question Quiz -->
+        <div id="panelQuiz" class="tab-panel" role="tabpanel" aria-labelledby="tabQuiz" hidden>
+          <div class="card-block quiz-head-block">
+            <div class="block-head">
+              <div>
+                <h2 data-text="quizTitle">Quick guided assessment</h2>
+                <p class="muted-text" data-text="quizSubtitle">Answer 5 daylight observations to match your season.</p>
+              </div>
+              <button id="btnResetQuiz" class="text-btn" type="button" data-text="quizReset">Reset quiz</button>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-bar"><div id="quizProgressFill" class="progress-fill"></div></div>
+              <span id="quizProgressText" class="progress-text" dir="ltr">0 / 5</span>
+            </div>
+          </div>
+
+          <div id="quizList" class="quiz-list"></div>
+
+          <div id="quizResultBox" class="card-block result-box" hidden>
+            <div class="result-top">
+              <div>
+                <span class="result-kicker" data-text="quizResultHeading">Your seasonal match</span>
+                <h3 id="resultSeasonName">—</h3>
+                <p id="resultTagline" class="muted-text"></p>
+              </div>
+              <span id="resultToneBadge" class="tone-badge">—</span>
+            </div>
+            <p id="resultPartialNote" class="partial-note" data-text="quizPartialHint" hidden></p>
+            <div id="resultBars" class="result-bars"></div>
+            <p id="resultSecondary" class="secondary-note"></p>
+            <div class="result-actions">
+              <button id="btnApplyResult" class="secondary-btn" type="button" data-text="quizApplyDrape">Try this season on stage</button>
+              <button id="btnResultToCard" class="primary-btn" type="button" data-text="quizMakeCard">Create my PNG color card</button>
+            </div>
+          </div>
+          <p class="disclaimer-note" data-text="quizDisclaimer">Self-assessment guide for styling inspiration, not a clinical or professional diagnosis.</p>
+        </div>
+
+        <!-- TAB 3: Shareable PNG Color Card -->
+        <div id="panelCard" class="tab-panel" role="tabpanel" aria-labelledby="tabCard" hidden>
+          <div class="card-block">
+            <div class="block-head">
+              <div>
+                <h2 data-text="cardTitle">My Seasonal Color Card</h2>
+                <p class="muted-text" data-text="cardSubtitle">Export a crisp PNG for Instagram, Threads, or personal shopping.</p>
+              </div>
+            </div>
+            <div class="card-options-grid">
+              <label class="field-item">
+                <span data-text="cardSeasonOverride">Card season</span>
+                <select id="cardSeasonSelect"></select>
+              </label>
+              <label class="field-item">
+                <span data-text="cardNameLabel">Optional label</span>
+                <input id="cardLabelInput" type="text" maxlength="28" data-placeholder="cardNamePlaceholder" placeholder="e.g. Alex’s Palette">
+              </label>
+            </div>
+            <div class="ratio-row" role="group" aria-label="Poster aspect ratio">
+              <button id="ratioPost" class="seg-btn is-active" type="button" data-text="cardRatioPost">4:5 Post (1080×1350)</button>
+              <button id="ratioStory" class="seg-btn" type="button" data-text="cardRatioStory">9:16 Story (1080×1920)</button>
+            </div>
+            <label class="toggle-box">
+              <input id="chkCardPhoto" type="checkbox">
+              <span>
+                <strong data-text="cardIncludePhoto">Include current portrait on card</strong>
+                <small data-text="cardIncludePhotoHint">Off by default for privacy. Rendered purely in your browser.</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="card-preview-wrap">
+            <canvas id="cardCanvas" width="1080" height="1350" aria-label="Generated seasonal color palette card preview"></canvas>
+          </div>
+
+          <div class="card-actions">
+            <button id="btnDownloadCard" class="primary-btn" type="button" data-text="cardDownloadBtn">Download PNG card</button>
+            <button id="btnShareCard" class="secondary-btn" type="button" data-text="cardShareBtn">Share PNG / link</button>
+            <button id="btnCopyPalette" class="secondary-btn" type="button" data-text="cardCopyPaletteBtn">Copy palette HEX</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <h3 data-text="helpIntroTitle">How to get the most accurate check</h3>
+      <p class="help-rich" data-rich="helpPrivacy"></p>
+      <p class="help-rich" data-rich="helpLighting"></p>
+      <p class="help-rich" data-rich="helpDraping"></p>
+      <p class="help-rich" data-rich="helpCard"></p>
+      <p class="help-rich" data-rich="helpShortcuts"></p>
+      <p class="help-rich" data-rich="helpBeta"></p>
+    </div>
+
+    <!-- web:install -->
+    <div class="help-install">
+      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+      <p data-text="browserUpdates"></p>
+      <span id="updateStatus" role="status"></span>
+      <a id="offline" href="./offline.html" download="personal-color.html">
+        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+      <details id="versions">
+        <summary data-text="pastTitle">Version history</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint"></p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      </details>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+    </div>
+    <!-- /web:install -->
+
+    <footer class="dialog-footer">
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      <a class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" aria-label="Explore other apps by TaiOne (opens in a new tab)">Explore other apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+</body>
+</html>
