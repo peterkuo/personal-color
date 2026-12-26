@@ -151,13 +151,13 @@ button, select, .icon-btn, #offline {
 .privacy-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
+  gap: 5px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: #eef4ef;
   border: 1px solid #d4e3d7;
   color: #35583d;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -293,22 +293,22 @@ button, select, .icon-btn, #offline {
 
 .swatch-readout {
   position: absolute;
-  bottom: 12px;
+  bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
+  gap: 7px;
+  padding: 6px 12px;
   min-height: 36px;
-  max-width: calc(100% - 24px);
+  max-width: calc(100% - 20px);
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  background: rgba(255, 253, 249, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 253, 249, 0.9);
   color: var(--ink);
-  box-shadow: 0 6px 16px rgba(43, 38, 35, 0.14);
+  box-shadow: 0 4px 12px rgba(43, 38, 35, 0.12);
   backdrop-filter: blur(8px);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -534,12 +534,21 @@ button, select, .icon-btn, #offline {
   color: var(--accent);
   font-size: 0.82rem;
   font-weight: 600;
-  min-height: 36px;
-  padding: 4px 8px;
+  min-height: var(--tap-min);
+  padding: 4px 10px;
   cursor: pointer;
   border-radius: 8px;
 }
 .text-btn:hover { background: var(--accent-soft); }
+.fav-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.undo-btn {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
 
 /* Four seasons selector */
 .season-grid {
@@ -607,14 +616,14 @@ button, select, .icon-btn, #offline {
   gap: 6px;
 }
 .mini-btn {
-  min-width: 38px;
-  min-height: 36px;
-  padding: 0 10px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-soft);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.96rem;
+  font-weight: 700;
   cursor: pointer;
 }
 .mini-btn[aria-pressed="true"] {
@@ -819,6 +828,61 @@ button, select, .icon-btn, #offline {
   font-size: 0.78rem;
   color: var(--ink-soft);
 }
+.quiz-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+.quiz-quick-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-inline-end: 2px;
+}
+.quiz-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.quiz-quick-btn:hover { background: var(--accent-soft); }
+.quiz-quick-btn.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.quiz-quick-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  flex: none;
+}
+.tie-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #dec9c4;
+  color: var(--accent-strong);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.tie-btn {
+  grid-column: 1 / -1;
+}
 .quiz-options {
   display: grid;
   gap: 7px;
@@ -997,11 +1061,12 @@ button, select, .icon-btn, #offline {
   grid-column: 1 / -1;
 }
 
-/* Toast */
+/* Toast (Top Layer via popover="manual" with fixed fallback) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(20px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   padding: 10px 18px;
   border-radius: 999px;
@@ -1014,6 +1079,9 @@ button, select, .icon-btn, #offline {
   pointer-events: none;
   max-width: calc(100vw - 28px);
   text-align: center;
+}
+.toast:popover-open {
+  display: block;
 }
 
 /* Dialog */
@@ -1121,18 +1189,71 @@ dialog::backdrop {
 
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Responsive mobile layout (<= 880px) */
+/* Responsive mobile layout (<= 880px): keep mirror stage visible while tapping swatches */
 @media (max-width: 880px) {
+  .app-shell {
+    gap: 10px;
+  }
+  .topbar {
+    padding-bottom: 8px;
+  }
   .workspace {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 12px;
   }
   .stage-column {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    gap: 8px;
+    padding: 4px 0 8px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
   }
   .stage-frame {
-    width: min(100%, 400px);
+    height: min(35dvh, 268px);
+    width: auto;
+    max-width: 100%;
     aspect-ratio: 5 / 6;
+    border-radius: 18px;
+  }
+  .stage-top-meta {
+    top: 8px;
+    left: 8px;
+  }
+  .stage-chip {
+    padding: 3px 8px;
+    font-size: 0.68rem;
+  }
+  .swatch-readout {
+    bottom: 6px;
+    padding: 4px 10px;
+    min-height: 30px;
+    font-size: 0.74rem;
+    gap: 6px;
+  }
+  .stage-controls {
+    gap: 6px;
+  }
+  .source-row {
+    gap: 6px;
+  }
+  .ctrl-btn {
+    padding: 6px 8px;
+    font-size: 0.82rem;
+    min-width: 60px;
+  }
+  .seg-btn {
+    min-height: 38px;
+    font-size: 0.8rem;
+  }
+  .adjust-drawer {
+    max-height: 36dvh;
+    overflow: auto;
+  }
+  .card-block {
+    padding: 13px;
+    gap: 10px;
   }
 }
 
@@ -1140,8 +1261,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .topbar {
     gap: 8px;
   }
-  .privacy-full { display: none; }
-  .privacy-short { display: inline; }
+  .privacy-pill { display: none; }
   .share-btn span { display: none; }
   .share-btn { padding: 0 10px; min-width: var(--tap-min); justify-content: center; }
   .swatch-grid {
@@ -1149,10 +1269,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     gap: 6px;
   }
   .swatch-tile {
-    min-height: 68px;
-    padding: 5px;
+    min-height: 64px;
+    padding: 4px;
   }
-  .swatch-name { font-size: 0.68rem; }
+  .swatch-chip {
+    min-height: 30px;
+  }
+  .swatch-name { font-size: 0.66rem; }
   .jewel-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1247,7 +1370,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           <div class="mode-row">
             <div class="segmented" role="group" aria-label="Compare mode">
               <button id="modeSingle" class="seg-btn is-active" type="button" data-text="modeSingle">Single</button>
-              <button id="modeSplit" class="seg-btn" type="button" data-text="modeSplit">Split PK</button>
+              <button id="modeSplit" class="seg-btn" type="button" data-text="modeSplit">Split Compare</button>
             </div>
             <button id="btnAdjustToggle" class="ctrl-btn subtle" type="button" aria-expanded="false" aria-controls="adjustDrawer" data-text="adjustBtn">Adjust</button>
           </div>
@@ -1264,10 +1387,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
             <label class="slider-field">
               <span data-text="lightLabel">Brightness</span>
               <input id="sliderLight" type="range" min="0.8" max="1.25" step="0.01" value="1">
-            </label>
-            <label class="slider-field">
-              <span data-text="shiftYLabel">Vertical position</span>
-              <input id="sliderShiftY" type="range" min="-0.35" max="0.35" step="0.01" value="0">
             </label>
           </div>
           <div class="adjust-footer">
@@ -1310,10 +1429,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
           <div class="card-block">
             <div class="block-head">
-              <h2 data-text="swatchHeading">Curated swatches</h2>
+              <h2 id="swatchHeading" data-text="swatchHeading">Curated swatches</h2>
               <div class="cycle-actions">
                 <button id="btnPrevSwatch" class="mini-btn" type="button" aria-label="Previous swatch">‹</button>
-                <button id="btnAutoCycle" class="mini-btn" type="button" aria-pressed="false" data-text="autoCycle">Auto cycle</button>
                 <button id="btnNextSwatch" class="mini-btn" type="button" aria-label="Next swatch">›</button>
               </div>
             </div>
@@ -1323,7 +1441,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
                 <span id="favHeart" aria-hidden="true">♡</span>
                 <span id="favBtnText" data-text="favoriteBtn">Save</span>
               </button>
-              <button id="btnUndoFav" class="text-btn" type="button" hidden data-text="undoBtn">Undo</button>
               <span id="seasonMetaBrief" class="season-brief"></span>
             </div>
           </div>
@@ -1352,13 +1469,12 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           <div class="card-block favorites-block">
             <div class="block-head">
               <h2 data-text="favoritesLabel">Your saved best colors</h2>
-              <button id="btnClearFavs" class="text-btn" type="button" hidden data-text="clearFavorites">Clear</button>
+              <div class="fav-head-actions">
+                <button id="btnUndoFav" class="text-btn undo-btn" type="button" hidden data-text="undoBtn">Undo</button>
+                <button id="btnClearFavs" class="text-btn" type="button" hidden data-text="clearFavorites">Clear</button>
+              </div>
             </div>
             <div id="favoritesStrip" class="favorites-strip"></div>
-          </div>
-
-          <div class="cta-row">
-            <button id="ctaToQuiz" class="primary-btn" type="button" data-text="goToQuizCta">Take the 5-question quiz →</button>
           </div>
         </div>
 
@@ -1390,9 +1506,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
               <span id="resultToneBadge" class="tone-badge">—</span>
             </div>
             <p id="resultPartialNote" class="partial-note" data-text="quizPartialHint" hidden></p>
+            <p id="resultTieNote" class="tie-note" data-text="quizTieHint" hidden></p>
             <div id="resultBars" class="result-bars"></div>
             <p id="resultSecondary" class="secondary-note"></p>
             <div class="result-actions">
+              <button id="btnCompareTied" class="secondary-btn tie-btn" type="button" data-text="quizCompareTied" hidden>Compare top 2 side-by-side</button>
               <button id="btnApplyResult" class="secondary-btn" type="button" data-text="quizApplyDrape">Try this season on stage</button>
               <button id="btnResultToCard" class="primary-btn" type="button" data-text="quizMakeCard">Create my PNG color card</button>
             </div>
@@ -1430,6 +1548,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
                 <small data-text="cardIncludePhotoHint">Off by default for privacy. Rendered purely in your browser.</small>
               </span>
             </label>
+            <label id="cardFavToggleWrap" class="toggle-box" hidden>
+              <input id="chkCardFavorites" type="checkbox">
+              <span>
+                <strong id="cardFavLabel" data-text="cardUseFavorites">Feature my saved swatches on card</strong>
+                <small data-text="cardUseFavoritesHint">Places your ♥ saved colors first (filled to 8 with seasonal picks).</small>
+              </span>
+            </label>
           </div>
 
           <div class="card-preview-wrap">
@@ -1446,7 +1571,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     </main>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
@@ -1493,7 +1618,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1523,11 +1648,10 @@ const messages = {
     srcPhoto: 'Upload',
     adjustBtn: 'Adjust',
     modeSingle: 'Single',
-    modeSplit: 'Split PK',
+    modeSplit: 'Split Compare',
     guideLabel: 'Face guide',
     zoomLabel: 'Zoom',
     lightLabel: 'Brightness',
-    shiftYLabel: 'Vertical position',
     resetAdj: 'Reset fit',
     dropHint: 'Drop a selfie here (stays strictly on your device)',
     dragHint: 'Drag photo to center your face',
@@ -1549,10 +1673,9 @@ const messages = {
     splitLeftLabel: 'Left side',
     splitRightLabel: 'Right side',
     swatchHeading: 'Curated swatches',
+    swatchSplitHeading: 'Compare matching hue families',
     prevSwatch: 'Prev',
     nextSwatch: 'Next',
-    autoCycle: 'Auto cycle',
-    stopCycle: 'Pause',
     favoriteBtn: 'Save',
     favoritedBtn: 'Saved',
     favoritesLabel: 'Your saved best colors',
@@ -1563,12 +1686,11 @@ const messages = {
     jewelSilver: 'Silver',
     jewelBoth: 'Gold / Silver',
     copyHex: 'Copied HEX',
-    goToQuizCta: 'Take the 5-question quiz →',
-    goToCardCta: 'Generate PNG color card →',
     swapSplit: 'Swap',
     clearFavorites: 'Clear',
     favoritesCleared: 'Saved colors cleared',
     undoBtn: 'Undo',
+    favoritesRestored: 'Saved colors restored',
 
     // Quiz panel
     quizTitle: 'Quick guided assessment',
@@ -1577,6 +1699,9 @@ const messages = {
     quizReset: 'Reset quiz',
     quizResultHeading: 'Your seasonal match',
     quizPartialHint: 'Keep answering to finalize your result.',
+    quizTieHint: 'Close tie! Try side-by-side Split Compare to see which lights up your face more.',
+    quizCompareTied: 'Compare top 2 side-by-side',
+    quizQuickPreview: 'Preview on stage:',
     quizSecondaryLabel: 'Secondary influence',
     quizUndertoneWarm: 'Warm leaning',
     quizUndertoneCool: 'Cool leaning',
@@ -1593,6 +1718,9 @@ const messages = {
     cardRatioStory: '9:16 Story (1080×1920)',
     cardIncludePhoto: 'Include current portrait on card',
     cardIncludePhotoHint: 'Off by default for privacy. Rendered purely in your browser.',
+    cardUseFavorites: 'Feature my saved swatches on card',
+    cardUseFavoritesHint: 'Places your ♥ saved colors first (filled to 8 with seasonal picks).',
+    cardSavedHeading: 'My saved & best palette',
     cardNameLabel: 'Optional label',
     cardNamePlaceholder: 'e.g. Alex’s Palette',
     cardDownloadBtn: 'Download PNG card',
@@ -1633,10 +1761,10 @@ const messages = {
     helpIntroTitle: 'How to get the most accurate check',
     helpPrivacy: 'Privacy first: Your live camera stream and imported selfies are processed 100% inside your browser. Nothing is uploaded, stored on any server, or written to browser storage.',
     helpLighting: 'Daylight matters: Stand facing a window in indirect natural daylight without harsh yellow or tinted ceiling lights. Remove heavy lipstick or tinted filters when testing.',
-    helpDraping: 'Compare fabrics and metals: Switch between Single Drape and Split PK to spot subtle skin brightness shifts, under-eye shadows, and jawline clarity. Toggle Gold / Silver frames to verify undertone.',
+    helpDraping: 'Compare fabrics and metals: Switch between Single Drape and Split Compare to compare matching color families side-by-side and spot subtle skin brightness shifts, under-eye shadows, and jawline clarity. Toggle Gold / Silver frames to verify undertone.',
     helpCard: 'Shareable color card: Use the 5-question quiz or manually pick a season, then export a 4:5 or 9:16 PNG card. Photo embedding stays off by default so you stay in control.',
     helpShortcuts: 'Keyboard shortcuts: Press ← / → to cycle swatches, ? to open Help, Esc to close dialogs, and Ctrl+S / ⌘S to save the offline HTML copy.',
-    helpBeta: 'Beta notice: This v001 · Beta release offers English and Traditional Chinese UI first. Feedback helps shape future seasonal sub-types and refinements.',
+    helpBeta: 'Beta notice: This Beta release offers English and Traditional Chinese UI first. Feedback helps shape future seasonal sub-types and refinements.',
     installApple: 'In Safari, tap Share → Add to Home Screen → Add.',
     installAndroid: 'In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.',
     download: 'Download offline HTML',
@@ -1677,11 +1805,10 @@ const messages = {
     srcPhoto: '匯入照片',
     adjustBtn: '微調',
     modeSingle: '單色布',
-    modeSplit: '雙季 PK',
+    modeSplit: '並排對比',
     guideLabel: '臉部對齊框',
     zoomLabel: '縮放比例',
     lightLabel: '亮度微調',
-    shiftYLabel: '上下位置',
     resetAdj: '重置構圖',
     dropHint: '可拖曳自拍照進來（全程純本機、絕不上傳）',
     dragHint: '拖曳照片將人臉置於中央',
@@ -1703,10 +1830,9 @@ const messages = {
     splitLeftLabel: '左側季節',
     splitRightLabel: '右側季節',
     swatchHeading: '代表色布（點一下套框）',
+    swatchSplitHeading: '同色系並排對比（點一下同步切換）',
     prevSwatch: '上一色',
     nextSwatch: '下一色',
-    autoCycle: '自動輪播',
-    stopCycle: '暫停輪播',
     favoriteBtn: '收藏襯色',
     favoritedBtn: '已收藏',
     favoritesLabel: '我覺得顯白的色布',
@@ -1717,12 +1843,11 @@ const messages = {
     jewelSilver: '冷銀',
     jewelBoth: '金銀並排',
     copyHex: '已複製色號',
-    goToQuizCta: '接著做 5 題快速測評 →',
-    goToCardCta: '生成我的命定色卡 PNG →',
     swapSplit: '左右互換',
     clearFavorites: '清空',
     favoritesCleared: '已清空收藏色布',
     undoBtn: '復原',
+    favoritesRestored: '已復原收藏色布',
 
     // Quiz panel
     quizTitle: '5 題快速膚色引導測評',
@@ -1731,11 +1856,14 @@ const messages = {
     quizReset: '重新測驗',
     quizResultHeading: '你的四季個人色彩結果',
     quizPartialHint: '繼續作答剩餘題目，讓結果更精準。',
+    quizTieHint: '前兩季分數平手！建議一鍵開啟「並排對比」，直接看哪一季更提亮氣色。',
+    quizCompareTied: '並排對比這兩季',
+    quizQuickPreview: '即時套到舞台：',
     quizSecondaryLabel: '次要兼備傾向',
     quizUndertoneWarm: '偏暖色調',
     quizUndertoneCool: '偏冷色調',
     quizUndertoneNeutral: '中性均衡調',
-    quizApplyDrape: '把命定色布套到左側舞台',
+    quizApplyDrape: '把命定色布套到舞台',
     quizMakeCard: '前往生成命定色卡 PNG',
     quizDisclaimer: '本測評為日常穿搭與彩妝配色靈感參考，非醫療或專業機構正式鑑定。',
 
@@ -1747,6 +1875,9 @@ const messages = {
     cardRatioStory: '9:16 限動（1080×1920）',
     cardIncludePhoto: '將目前人像嵌入色卡',
     cardIncludePhotoHint: '預設關閉以保護隱私；勾選後也完全於本機合成 PNG。',
+    cardUseFavorites: '優先印出我收藏的色布',
+    cardUseFavoritesHint: '將 ♥ 收藏色排在色卡最前面（未滿 8 色自動補上該季代表色）。',
+    cardSavedHeading: '我的收藏與命定色',
     cardNameLabel: '色卡署名（選填）',
     cardNamePlaceholder: '例：Amy 的色彩筆記',
     cardDownloadBtn: '下載 PNG 色卡',
@@ -1787,10 +1918,10 @@ const messages = {
     helpIntroTitle: '如何測得更準確？',
     helpPrivacy: '絕對隱私優先：前鏡頭畫面與匯入的自拍照 **100% 僅在你的瀏覽器本機處理**，絕不上傳至任何伺服器，也不會寫入瀏覽器儲存空間。關閉分頁即自動清除。',
     helpLighting: '自然光最關鍵：請面對窗邊的 **柔和自然光**，避開黃燈、綠光或濾鏡美顏。素顏或淡妝、移除有色隱眼後再觀察，準確度更高。',
-    helpDraping: '善用對比切換：點擊「**雙季 PK**」左右並排比較，留意眼下暗沉、法令紋與下顎線是否更乾淨俐落；切換「**暖金／冷銀**」飾品框則能快速確認冷暖肌底。',
+    helpDraping: '善用對比切換：點擊「**並排對比**」左右比較同色系布料，留意眼下暗沉、法令紋與下顎線是否更乾淨俐落；切換「**暖金／冷銀**」飾品框則能快速確認冷暖肌底。',
     helpCard: '命定色票卡匯出：完成 5 題測評或直接挑選季節後，即可產生 **4:5 貼文或 9:16 限動 PNG**。嵌入照片選項預設關閉，由你完全掌控是否放上人像。',
     helpShortcuts: '鍵盤快捷鍵：使用 **← / →** 輪換色布、**?** 開啟說明、**Esc** 關閉彈窗、**Ctrl+S / ⌘S** 下載離線版 HTML。',
-    helpBeta: '試作版說明：目前為 **v001 · Beta** 首發試作版，介面先提供繁體中文與英文，歡迎試玩後提供回饋，持續優化細分 12 季與配色體驗。',
+    helpBeta: '試作版說明：目前為 **Beta** 試作版，介面先提供繁體中文與英文，歡迎試玩後提供回饋，持續優化細分 12 季與配色體驗。',
     installApple: '在 Safari 點「分享」→「加入主畫面」→「加入」。',
     installAndroid: '在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。',
     download: '下載離線版 HTML',
@@ -1870,12 +2001,12 @@ const SEASONS = {
     swatches: [
       { id: 'sp-ivory', hex: '#FFF5E1', en: 'Warm Ivory', 'zh-TW': '暖象牙白' },
       { id: 'sp-peach', hex: '#F6A888', en: 'Peach Coral', 'zh-TW': '蜜桃珊瑚' },
-      { id: 'sp-salmon', hex: '#F0806E', en: 'Warm Salmon', 'zh-TW': '鮭魚暖粉' },
+      { id: 'sp-poppy', hex: '#E85D4A', en: 'Bright Poppy', 'zh-TW': '亮彩罌粟紅' },
       { id: 'sp-butter', hex: '#F6D365', en: 'Sunflower Gold', 'zh-TW': '向日葵黃' },
       { id: 'sp-apple', hex: '#90C978', en: 'Fresh Apple', 'zh-TW': '清脆蘋果綠' },
       { id: 'sp-aqua', hex: '#63C2B8', en: 'Warm Aqua', 'zh-TW': '晴空松石藍' },
       { id: 'sp-camel', hex: '#D1A06F', en: 'Light Camel', 'zh-TW': '輕盈淺駝' },
-      { id: 'sp-poppy', hex: '#E85D4A', en: 'Bright Poppy', 'zh-TW': '亮彩罌粟紅' }
+      { id: 'sp-salmon', hex: '#F0806E', en: 'Warm Salmon', 'zh-TW': '鮭魚暖粉' }
     ],
     avoid: [
       { hex: '#141416', en: 'Jet Black', 'zh-TW': '死沉純黑' },
@@ -1918,12 +2049,12 @@ const SEASONS = {
     swatches: [
       { id: 'su-white', hex: '#F3F4F8', en: 'Soft Mist White', 'zh-TW': '柔霧冷白' },
       { id: 'su-rose', hex: '#D99BA8', en: 'Dusty Rose', 'zh-TW': '乾燥玫瑰粉' },
+      { id: 'su-berry', hex: '#A84E68', en: 'Muted Berry', 'zh-TW': '柔和覆盆子' },
       { id: 'su-lavender', hex: '#B4A7D6', en: 'Cool Lavender', 'zh-TW': '薰衣草柔紫' },
-      { id: 'su-sky', hex: '#94B3D8', en: 'Powder Blue', 'zh-TW': '霧霾粉藍' },
       { id: 'su-sage', hex: '#8FB2A8', en: 'Seafoam Sage', 'zh-TW': '海霧薄荷綠' },
-      { id: 'su-mauve', hex: '#B07B93', en: 'Soft Mauve', 'zh-TW': '藕荷梅紫' },
+      { id: 'su-sky', hex: '#94B3D8', en: 'Powder Blue', 'zh-TW': '霧霾粉藍' },
       { id: 'su-slate', hex: '#6B7E99', en: 'Slate Denim', 'zh-TW': '知性丹寧藍' },
-      { id: 'su-berry', hex: '#A84E68', en: 'Muted Berry', 'zh-TW': '柔和覆盆子' }
+      { id: 'su-mauve', hex: '#B07B93', en: 'Soft Mauve', 'zh-TW': '藕荷梅紫' }
     ],
     avoid: [
       { hex: '#E36B24', en: 'Warm Orange', 'zh-TW': '濃烈橘黃' },
@@ -1965,12 +2096,12 @@ const SEASONS = {
     },
     swatches: [
       { id: 'au-ecru', hex: '#EDE3CF', en: 'Warm Ecru', 'zh-TW': '米杏奶白' },
-      { id: 'au-camel', hex: '#B98756', en: 'Toasted Camel', 'zh-TW': '焦糖駝色' },
-      { id: 'au-mustard', hex: '#C7922E', en: 'Spiced Mustard', 'zh-TW': '琥珀芥末黃' },
       { id: 'au-terracotta', hex: '#BA5A3A', en: 'Terracotta', 'zh-TW': '赤陶番茄橘' },
+      { id: 'au-brick', hex: '#8E372E', en: 'Brick Red', 'zh-TW': '復古磚紅' },
+      { id: 'au-mustard', hex: '#C7922E', en: 'Spiced Mustard', 'zh-TW': '琥珀芥末黃' },
       { id: 'au-olive', hex: '#636D3E', en: 'Olive Moss', 'zh-TW': '知性橄欖綠' },
       { id: 'au-teal', hex: '#2F6B68', en: 'Deep Teal', 'zh-TW': '松石墨綠' },
-      { id: 'au-brick', hex: '#8E372E', en: 'Brick Red', 'zh-TW': '復古磚紅' },
+      { id: 'au-camel', hex: '#B98756', en: 'Toasted Camel', 'zh-TW': '焦糖駝色' },
       { id: 'au-cocoa', hex: '#4A3125', en: 'Deep Cocoa', 'zh-TW': '深焙可可' }
     ],
     avoid: [
@@ -2013,13 +2144,13 @@ const SEASONS = {
     },
     swatches: [
       { id: 'wi-white', hex: '#FFFFFF', en: 'Crisp Snow White', 'zh-TW': '純淨雪白' },
-      { id: 'wi-black', hex: '#18181D', en: 'Obsidian Black', 'zh-TW': '曜石純黑' },
-      { id: 'wi-royal', hex: '#1E4699', en: 'Royal Cobalt', 'zh-TW': '寶石皇家藍' },
-      { id: 'wi-emerald', hex: '#0D6E59', en: 'Jewel Emerald', 'zh-TW': '祖母翠綠' },
       { id: 'wi-fuchsia', hex: '#C21E6B', en: 'Vivid Fuchsia', 'zh-TW': '冷豔玫紅' },
       { id: 'wi-crimson', hex: '#A5182B', en: 'True Crimson', 'zh-TW': '氣場正紅' },
+      { id: 'wi-ice', hex: '#CFE4F5', en: 'Icy Glacier', 'zh-TW': '冰河淺藍' },
+      { id: 'wi-emerald', hex: '#0D6E59', en: 'Jewel Emerald', 'zh-TW': '祖母翠綠' },
+      { id: 'wi-royal', hex: '#1E4699', en: 'Royal Cobalt', 'zh-TW': '寶石皇家藍' },
       { id: 'wi-plum', hex: '#4B2354', en: 'Deep Plum', 'zh-TW': '絲絨深李紫' },
-      { id: 'wi-ice', hex: '#CFE4F5', en: 'Icy Glacier', 'zh-TW': '冰河淺藍' }
+      { id: 'wi-black', hex: '#18181D', en: 'Obsidian Black', 'zh-TW': '曜石純黑' }
     ],
     avoid: [
       { hex: '#C99E67', en: 'Warm Camel', 'zh-TW': '濁感暖駝' },
@@ -2247,11 +2378,13 @@ function computeQuizResult(answers) {
   const warmScore = scores.spring + scores.autumn;
   const coolScore = scores.summer + scores.winter;
   const undertonePct = Math.round((warmScore / Math.max(0.01, warmScore + coolScore)) * 100);
+  const isTied = answered > 0 && Math.abs(scores[primary] - scores[secondary]) < 0.01;
   return {
     answered,
     complete: answered === QUIZ_QUESTIONS.length,
     primary,
     secondary,
+    isTied,
     scores,
     percentages,
     undertoneWarmPct: undertonePct
@@ -2318,6 +2451,7 @@ if (typeof module !== 'undefined') {
         cardSeason: state.cardSeason,
         cardSeasonManual: state.cardSeasonManual,
         cardRatio: state.cardRatio,
+        cardUseFavorites: state.cardUseFavorites,
         cardLabel: state.cardLabel.slice(0, 28)
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -2359,8 +2493,8 @@ if (typeof module !== 'undefined') {
     cardSeasonManual: Boolean(saved.cardSeasonManual),
     cardRatio: saved.cardRatio === 'story' ? 'story' : 'post',
     cardIncludePhoto: false, // Always off by default for privacy
-    cardLabel: typeof saved.cardLabel === 'string' ? saved.cardLabel.slice(0, 28) : '',
-    autoCycle: false
+    cardUseFavorites: Boolean(saved.cardUseFavorites),
+    cardLabel: typeof saved.cardLabel === 'string' ? saved.cardLabel.slice(0, 28) : ''
   };
 
   // Expose helper for site.js update guard
@@ -2376,7 +2510,6 @@ if (typeof module !== 'undefined') {
   let rafId = 0;
   let uploadedImage = null;
   let frozenCanvas = null;
-  let cycleTimer = 0;
   let toastTimer = 0;
 
   function currentLang() {
@@ -2391,8 +2524,16 @@ if (typeof module !== 'undefined') {
     if (!node) return;
     node.textContent = text;
     node.hidden = false;
+    if (typeof node.showPopover === 'function') {
+      try { node.showPopover(); } catch {}
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { node.hidden = true; }, 1900);
+    toastTimer = setTimeout(() => {
+      if (typeof node.hidePopover === 'function') {
+        try { node.hidePopover(); } catch {}
+      }
+      node.hidden = true;
+    }, 2000);
   }
 
   // Safely render simple **bold** rich text without innerHTML injection
@@ -2453,7 +2594,6 @@ if (typeof module !== 'undefined') {
     renderFavorites();
     renderQuiz();
     updateSourceButtons();
-    updateAutoCycleButton();
     renderCard();
     drawStageFrame();
   }
@@ -2486,7 +2626,7 @@ if (typeof module !== 'undefined') {
       if (!dialog.open) dialog.showModal();
     } else if (event.key === 'Escape' && dialog.open) {
       dialog.close();
-    } else if (!typing && !dialog.open && state.tab === 'drape' && state.compareMode === 'single') {
+    } else if (!typing && !dialog.open && state.tab === 'drape') {
       if (event.key === 'ArrowRight') {
         event.preventDefault();
         stepSwatch(1);
@@ -2538,7 +2678,6 @@ if (typeof module !== 'undefined') {
   el('tabDrape').onclick = () => setTab('drape');
   el('tabQuiz').onclick = () => setTab('quiz');
   el('tabCard').onclick = () => setTab('card');
-  el('ctaToQuiz').onclick = () => setTab('quiz');
 
   // Populate season dropdowns (split compare + card season)
   function populateSeasonSelectors() {
@@ -2561,11 +2700,13 @@ if (typeof module !== 'undefined') {
   el('selectSplitLeft').onchange = e => {
     state.splitLeft = validSeason(e.target.value);
     saveState();
+    renderSwatchGrid();
     drawStageFrame();
   };
   el('selectSplitRight').onchange = e => {
     state.splitRight = validSeason(e.target.value);
     saveState();
+    renderSwatchGrid();
     drawStageFrame();
   };
   el('btnSwapSplit').onclick = () => {
@@ -2575,6 +2716,7 @@ if (typeof module !== 'undefined') {
     el('selectSplitLeft').value = state.splitLeft;
     el('selectSplitRight').value = state.splitRight;
     saveState();
+    renderSwatchGrid();
     drawStageFrame();
   };
 
@@ -2623,6 +2765,15 @@ if (typeof module !== 'undefined') {
     return s.swatches[state.swatchIndex] || s.swatches[0];
   }
 
+  function currentSplitSwatches(index = state.swatchIndex) {
+    const leftSeason = SEASONS[state.splitLeft];
+    const rightSeason = SEASONS[state.splitRight];
+    return {
+      left: leftSeason.swatches[index] || leftSeason.swatches[0],
+      right: rightSeason.swatches[index] || rightSeason.swatches[0]
+    };
+  }
+
   function isSwatchFavorited(swatch) {
     return state.favorites.some(f => f.id === swatch.id);
   }
@@ -2630,10 +2781,18 @@ if (typeof module !== 'undefined') {
   function renderSwatchGrid() {
     const lang = currentLang();
     const pack = t();
+    const isSplit = state.compareMode === 'split';
     const season = SEASONS[state.season];
+    const leftSeason = SEASONS[state.splitLeft];
+    const rightSeason = SEASONS[state.splitRight];
+    if (el('swatchHeading')) {
+      el('swatchHeading').textContent = isSplit ? pack.swatchSplitHeading : pack.swatchHeading;
+    }
+
     const grid = el('swatchGrid');
     grid.textContent = '';
-    season.swatches.forEach((sw, idx) => {
+    const count = season.swatches.length;
+    for (let idx = 0; idx < count; idx++) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'swatch-tile' + (idx === state.swatchIndex ? ' is-active' : '');
@@ -2641,10 +2800,20 @@ if (typeof module !== 'undefined') {
       btn.setAttribute('aria-selected', String(idx === state.swatchIndex));
       const chip = document.createElement('span');
       chip.className = 'swatch-chip';
-      chip.style.background = sw.hex;
       const label = document.createElement('span');
       label.className = 'swatch-name';
-      label.textContent = sw[lang];
+
+      if (isSplit) {
+        const lSw = leftSeason.swatches[idx] || leftSeason.swatches[0];
+        const rSw = rightSeason.swatches[idx] || rightSeason.swatches[0];
+        chip.style.background = `linear-gradient(90deg, ${lSw.hex} 50%, ${rSw.hex} 50%)`;
+        label.textContent = `${lSw[lang]} / ${rSw[lang]}`;
+      } else {
+        const sw = season.swatches[idx];
+        chip.style.background = sw.hex;
+        label.textContent = sw[lang];
+      }
+
       btn.append(chip, label);
       btn.onclick = () => {
         state.swatchIndex = idx;
@@ -2653,14 +2822,20 @@ if (typeof module !== 'undefined') {
         drawStageFrame();
       };
       grid.appendChild(btn);
-    });
+    }
 
-    const active = currentSwatch();
-    const fav = isSwatchFavorited(active);
-    el('favHeart').textContent = fav ? '♥' : '♡';
-    el('favBtnText').textContent = fav ? pack.favoritedBtn : pack.favoriteBtn;
-    el('btnFavorite').setAttribute('aria-pressed', String(fav));
-    el('seasonMetaBrief').textContent = season[lang].bestBase;
+    el('btnFavorite').hidden = isSplit;
+    if (isSplit) {
+      const pair = currentSplitSwatches();
+      el('seasonMetaBrief').textContent = `${leftSeason[lang].name}: ${pair.left[lang]} · ${rightSeason[lang].name}: ${pair.right[lang]}`;
+    } else {
+      const active = currentSwatch();
+      const fav = isSwatchFavorited(active);
+      el('favHeart').textContent = fav ? '♥' : '♡';
+      el('favBtnText').textContent = fav ? pack.favoritedBtn : pack.favoriteBtn;
+      el('btnFavorite').setAttribute('aria-pressed', String(fav));
+      el('seasonMetaBrief').textContent = season[lang].bestBase;
+    }
     updateReadout();
   }
 
@@ -2669,9 +2844,10 @@ if (typeof module !== 'undefined') {
     if (state.compareMode === 'split') {
       const leftS = SEASONS[state.splitLeft];
       const rightS = SEASONS[state.splitRight];
-      el('readoutDot').style.background = `linear-gradient(90deg, ${leftS.swatches[1].hex} 50%, ${rightS.swatches[2].hex} 50%)`;
+      const { left, right } = currentSplitSwatches();
+      el('readoutDot').style.background = `linear-gradient(90deg, ${left.hex} 50%, ${right.hex} 50%)`;
       el('readoutLabel').textContent = `${leftS[lang].name} vs ${rightS[lang].name}`;
-      el('readoutHex').textContent = 'PK';
+      el('readoutHex').textContent = `${left.hex} / ${right.hex}`;
     } else {
       const season = SEASONS[state.season];
       const sw = currentSwatch();
@@ -2682,10 +2858,22 @@ if (typeof module !== 'undefined') {
   }
 
   el('swatchReadout').onclick = async () => {
+    const lang = currentLang();
+    if (state.compareMode === 'split') {
+      const leftS = SEASONS[state.splitLeft];
+      const rightS = SEASONS[state.splitRight];
+      const { left, right } = currentSplitSwatches();
+      const text = `${leftS[lang].name} ${left.hex} (${left[lang]}) vs ${rightS[lang].name} ${right.hex} (${right[lang]})`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`${t().copyHex}: ${left.hex} / ${right.hex}`);
+      } catch {
+        showToast(`${left.hex} / ${right.hex}`);
+      }
+      return;
+    }
     const sw = currentSwatch();
-    const text = state.compareMode === 'split'
-      ? `${SEASONS[state.splitLeft].en.name} vs ${SEASONS[state.splitRight].en.name}`
-      : `${sw.hex} (${sw[currentLang()]})`;
+    const text = `${sw.hex} (${sw[lang]})`;
     try {
       await navigator.clipboard.writeText(text);
       showToast(`${t().copyHex}: ${sw.hex}`);
@@ -2704,32 +2892,6 @@ if (typeof module !== 'undefined') {
   el('btnPrevSwatch').onclick = () => stepSwatch(-1);
   el('btnNextSwatch').onclick = () => stepSwatch(1);
 
-  function updateAutoCycleButton() {
-    const btn = el('btnAutoCycle');
-    btn.setAttribute('aria-pressed', String(state.autoCycle));
-    btn.textContent = state.autoCycle ? t().stopCycle : t().autoCycle;
-  }
-  function stopAutoCycle() {
-    if (cycleTimer) {
-      clearInterval(cycleTimer);
-      cycleTimer = 0;
-    }
-    state.autoCycle = false;
-    updateAutoCycleButton();
-  }
-  el('btnAutoCycle').onclick = () => {
-    if (state.autoCycle) {
-      stopAutoCycle();
-    } else {
-      state.autoCycle = true;
-      updateAutoCycleButton();
-      cycleTimer = setInterval(() => {
-        if (state.compareMode === 'split') return;
-        stepSwatch(1);
-      }, 1500);
-    }
-  };
-
   // Favorites management with Undo
   el('btnFavorite').onclick = () => {
     const sw = currentSwatch();
@@ -2746,16 +2908,32 @@ if (typeof module !== 'undefined') {
     renderFavorites();
   };
 
+  function syncCardFavoritesToggle() {
+    const wrap = el('cardFavToggleWrap');
+    const chk = el('chkCardFavorites');
+    if (!wrap || !chk) return;
+    const count = state.favorites.length;
+    wrap.hidden = count === 0;
+    chk.checked = count > 0 && state.cardUseFavorites;
+    if (el('cardFavLabel')) {
+      el('cardFavLabel').textContent = count > 0
+        ? `${t().cardUseFavorites} (${count})`
+        : t().cardUseFavorites;
+    }
+  }
+
   function renderFavorites() {
     const lang = currentLang();
     const strip = el('favoritesStrip');
     strip.textContent = '';
     el('btnClearFavs').hidden = state.favorites.length === 0;
+    syncCardFavoritesToggle();
     if (!state.favorites.length) {
       const p = document.createElement('p');
       p.className = 'fav-empty';
       p.textContent = t().favoritesEmpty;
       strip.appendChild(p);
+      if (state.tab === 'card') renderCard();
       return;
     }
     for (const item of state.favorites) {
@@ -2780,6 +2958,7 @@ if (typeof module !== 'undefined') {
       };
       strip.appendChild(pill);
     }
+    if (state.tab === 'card') renderCard();
   }
 
   el('btnClearFavs').onclick = () => {
@@ -2799,6 +2978,7 @@ if (typeof module !== 'undefined') {
     saveState();
     renderSwatchGrid();
     renderFavorites();
+    showToast(t().favoritesRestored);
   };
 
   // Compare mode toggle
@@ -2810,7 +2990,7 @@ if (typeof module !== 'undefined') {
     el('singleSeasonRow').hidden = split;
     el('splitSeasonRow').hidden = !split;
     el('btnSwapSplit').hidden = !split;
-    updateReadout();
+    renderSwatchGrid();
     saveState();
     drawStageFrame();
   }
@@ -2843,7 +3023,6 @@ if (typeof module !== 'undefined') {
   };
   el('sliderZoom').oninput = e => { state.zoom = Number(e.target.value); drawStageFrame(); if (state.tab === 'card' && state.cardIncludePhoto) renderCard(); };
   el('sliderLight').oninput = e => { state.brightness = Number(e.target.value); drawStageFrame(); if (state.tab === 'card' && state.cardIncludePhoto) renderCard(); };
-  el('sliderShiftY').oninput = e => { state.offsetY = Number(e.target.value); drawStageFrame(); if (state.tab === 'card' && state.cardIncludePhoto) renderCard(); };
   el('chkGuide').onchange = e => { state.showGuide = e.target.checked; saveState(); drawStageFrame(); };
   el('btnResetFit').onclick = () => {
     state.zoom = 1;
@@ -2852,7 +3031,6 @@ if (typeof module !== 'undefined') {
     state.offsetY = 0;
     el('sliderZoom').value = '1';
     el('sliderLight').value = '1';
-    el('sliderShiftY').value = '0';
     drawStageFrame();
     if (state.tab === 'card' && state.cardIncludePhoto) renderCard();
   };
@@ -3003,7 +3181,6 @@ if (typeof module !== 'undefined') {
         state.offsetX = 0;
         state.offsetY = 0;
         el('sliderZoom').value = '1';
-        el('sliderShiftY').value = '0';
         updateSourceButtons();
         drawStageFrame();
         if (state.tab === 'card' && state.cardIncludePhoto) renderCard();
@@ -3062,7 +3239,6 @@ if (typeof module !== 'undefined') {
     const rect = stageFrame.getBoundingClientRect();
     state.offsetX = Math.max(-0.4, Math.min(0.4, startOffX + (e.clientX - dragStartX) / Math.max(1, rect.width)));
     state.offsetY = Math.max(-0.35, Math.min(0.35, startOffY + (e.clientY - dragStartY) / Math.max(1, rect.height)));
-    el('sliderShiftY').value = state.offsetY.toFixed(2);
     drawStageFrame();
   });
   stageFrame.addEventListener('pointerup', () => { dragging = false; });
@@ -3341,9 +3517,20 @@ if (typeof module !== 'undefined') {
       ctx.clip();
     }
 
-    // Soft draped shoulder fabric collar framing the face & neck
     const cx = w * 0.5;
     const neckY = h * 0.665;
+
+    // Soft subtle fabric bounce light reflected toward chin & neck
+    ctx.save();
+    const bounce = ctx.createRadialGradient(cx, h * 0.67, w * 0.04, cx, h * 0.57, w * 0.34);
+    bounce.addColorStop(0, colorHex);
+    bounce.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 0.065;
+    ctx.fillStyle = bounce;
+    ctx.fillRect(0, h * 0.34, w, h * 0.36);
+    ctx.restore();
+
+    // Soft draped shoulder fabric collar framing the face & neck
     ctx.beginPath();
     ctx.moveTo(0, h * 0.665);
     ctx.quadraticCurveTo(w * 0.18, h * 0.655, cx - w * 0.175, neckY);
@@ -3541,10 +3728,9 @@ if (typeof module !== 'undefined') {
 
     // Draw color drape frame(s)
     if (state.compareMode === 'split') {
-      const leftColor = SEASONS[state.splitLeft].swatches[1].hex;
-      const rightColor = SEASONS[state.splitRight].swatches[2].hex;
-      drawDrapeShape(stageCtx, w, h, leftColor, 'left');
-      drawDrapeShape(stageCtx, w, h, rightColor, 'right');
+      const { left, right } = currentSplitSwatches();
+      drawDrapeShape(stageCtx, w, h, left.hex, 'left');
+      drawDrapeShape(stageCtx, w, h, right.hex, 'right');
 
       // Crisp split divider line
       stageCtx.save();
@@ -3555,12 +3741,12 @@ if (typeof module !== 'undefined') {
       stageCtx.lineTo(w / 2, h);
       stageCtx.stroke();
 
-      // Season corner badges
+      // Season corner badges (positioned cleanly above bottom readout pill)
       stageCtx.font = `700 ${Math.round(w * 0.028)}px system-ui, sans-serif`;
       stageCtx.textAlign = 'center';
       const lang = currentLang();
-      drawPillTag(stageCtx, w * 0.25, h * 0.855, SEASONS[state.splitLeft][lang].name, 'rgba(255,255,255,0.9)', '#2b2623', w);
-      drawPillTag(stageCtx, w * 0.75, h * 0.855, SEASONS[state.splitRight][lang].name, 'rgba(255,255,255,0.9)', '#2b2623', w);
+      drawPillTag(stageCtx, w * 0.25, h * 0.81, SEASONS[state.splitLeft][lang].name, 'rgba(255,255,255,0.9)', '#2b2623', w);
+      drawPillTag(stageCtx, w * 0.75, h * 0.81, SEASONS[state.splitRight][lang].name, 'rgba(255,255,255,0.9)', '#2b2623', w);
       stageCtx.restore();
     } else {
       drawDrapeShape(stageCtx, w, h, currentSwatch().hex, null);
@@ -3598,6 +3784,74 @@ if (typeof module !== 'undefined') {
       const hint = document.createElement('p');
       hint.className = 'quiz-q-hint';
       hint.textContent = q[lang].hint;
+
+      // Inline quick stage controls for Q2 (jewelry) and Q4 (white fabric)
+      let quickBar = null;
+      if (q.id === 'jewelry') {
+        quickBar = document.createElement('div');
+        quickBar.className = 'quiz-quick-bar';
+        const lbl = document.createElement('span');
+        lbl.className = 'quiz-quick-label';
+        lbl.textContent = pack.quizQuickPreview;
+        quickBar.appendChild(lbl);
+        const items = [
+          { id: 'gold', text: pack.jewelGold, dot: 'linear-gradient(135deg,#f6e095,#c49638)' },
+          { id: 'silver', text: pack.jewelSilver, dot: 'linear-gradient(135deg,#f2f5f8,#9ca6b2)' },
+          { id: 'both', text: pack.jewelBoth, dot: 'linear-gradient(90deg,#e5bf63 50%,#c6ced7 50%)' },
+          { id: 'none', text: pack.jewelOff, dot: '' }
+        ];
+        for (const item of items) {
+          const qb = document.createElement('button');
+          qb.type = 'button';
+          qb.className = 'quiz-quick-btn' + (state.jewelry === item.id ? ' is-active' : '');
+          if (item.dot) {
+            const d = document.createElement('span');
+            d.className = 'quiz-quick-dot';
+            d.style.background = item.dot;
+            qb.appendChild(d);
+          }
+          const span = document.createElement('span');
+          span.textContent = item.text;
+          qb.appendChild(span);
+          qb.onclick = () => {
+            state.jewelry = item.id;
+            syncJewelryButtons();
+            saveState();
+            drawStageFrame();
+            renderQuiz();
+          };
+          quickBar.appendChild(qb);
+        }
+      } else if (q.id === 'white') {
+        quickBar = document.createElement('div');
+        quickBar.className = 'quiz-quick-bar';
+        const lbl = document.createElement('span');
+        lbl.className = 'quiz-quick-label';
+        lbl.textContent = pack.quizQuickPreview;
+        quickBar.appendChild(lbl);
+        for (const sId of SEASON_ORDER) {
+          const whiteSw = SEASONS[sId].swatches[0];
+          const active = state.compareMode === 'single' && state.season === sId && state.swatchIndex === 0;
+          const qb = document.createElement('button');
+          qb.type = 'button';
+          qb.className = 'quiz-quick-btn' + (active ? ' is-active' : '');
+          const d = document.createElement('span');
+          d.className = 'quiz-quick-dot';
+          d.style.background = whiteSw.hex;
+          const span = document.createElement('span');
+          span.textContent = whiteSw[lang];
+          qb.append(d, span);
+          qb.onclick = () => {
+            state.season = sId;
+            state.swatchIndex = 0;
+            setCompareMode('single');
+            renderSeasonGrid();
+            renderQuiz();
+          };
+          quickBar.appendChild(qb);
+        }
+      }
+
       const optsWrap = document.createElement('div');
       optsWrap.className = 'quiz-options';
 
@@ -3631,7 +3885,8 @@ if (typeof module !== 'undefined') {
         };
         optsWrap.appendChild(btn);
       }
-      card.append(title, hint, optsWrap);
+      if (quickBar) card.append(title, hint, quickBar, optsWrap);
+      else card.append(title, hint, optsWrap);
       list.appendChild(card);
     });
 
@@ -3651,6 +3906,8 @@ if (typeof module !== 'undefined') {
     el('resultSeasonName').textContent = pSeason[lang].full;
     el('resultTagline').textContent = pSeason[lang].tagline;
     el('resultPartialNote').hidden = result.complete;
+    el('resultTieNote').hidden = !(result.complete && result.isTied);
+    el('btnCompareTied').hidden = !(result.complete && result.isTied);
 
     let toneLabel = pack.quizUndertoneNeutral;
     if (result.undertoneWarmPct >= 58) toneLabel = `${pack.quizUndertoneWarm} ${result.undertoneWarmPct}%`;
@@ -3684,6 +3941,16 @@ if (typeof module !== 'undefined') {
     state.quizAnswers = {};
     saveState();
     renderQuiz();
+  };
+  el('btnCompareTied').onclick = () => {
+    const res = computeQuizResult(state.quizAnswers);
+    state.splitLeft = res.primary;
+    state.splitRight = res.secondary;
+    state.swatchIndex = 0;
+    el('selectSplitLeft').value = state.splitLeft;
+    el('selectSplitRight').value = state.splitRight;
+    setCompareMode('split');
+    setTab('drape');
   };
   el('btnApplyResult').onclick = () => {
     const res = computeQuizResult(state.quizAnswers);
@@ -3735,6 +4002,36 @@ if (typeof module !== 'undefined') {
     state.cardIncludePhoto = e.target.checked;
     renderCard();
   };
+  el('chkCardFavorites').onchange = e => {
+    state.cardUseFavorites = e.target.checked;
+    saveState();
+    renderCard();
+  };
+
+  function getCardSwatches(season) {
+    if (!state.cardUseFavorites || state.favorites.length === 0) {
+      return {
+        usingFavorites: false,
+        swatches: season.swatches.map(sw => ({ ...sw, isFav: false }))
+      };
+    }
+    const picked = [];
+    const seen = new Set();
+    for (const fav of state.favorites) {
+      if (picked.length >= 8) break;
+      const key = fav.id || fav.hex;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      picked.push({ id: fav.id, hex: fav.hex, en: fav.en, 'zh-TW': fav['zh-TW'] || fav.en, isFav: true });
+    }
+    for (const sw of season.swatches) {
+      if (picked.length >= 8) break;
+      if (seen.has(sw.id)) continue;
+      seen.add(sw.id);
+      picked.push({ ...sw, isFav: false });
+    }
+    return { usingFavorites: true, swatches: picked };
+  }
 
   function roundRect(ctx, x, y, w, h, r) {
     const rad = Math.min(r, w / 2, h / 2);
@@ -3841,23 +4138,29 @@ if (typeof module !== 'undefined') {
     }
     y += isStory ? 62 : 48;
 
-    // Optional embedded portrait (arch frame)
+    // Optional embedded portrait (arch frame — rendered cleanly without guide or split overlays)
     if (state.cardIncludePhoto) {
       const pSize = isStory ? 260 : 184;
       const px = W / 2 - pSize / 2;
       ctx.save();
       roundRect(ctx, px, y, pSize, pSize * 1.08, pSize / 2);
       ctx.clip();
+      const temp = document.createElement('canvas');
+      temp.width = stageCanvas.width;
+      temp.height = stageCanvas.height;
+      const tx = temp.getContext('2d');
       if (state.source === 'sample') {
-        const temp = document.createElement('canvas');
-        temp.width = stageCanvas.width;
-        temp.height = stageCanvas.height;
-        const tx = temp.getContext('2d');
+        tx.save();
+        tx.filter = `brightness(${state.brightness.toFixed(2)})`;
+        tx.translate(temp.width / 2 + state.offsetX * temp.width, temp.height / 2 + state.offsetY * temp.height);
+        tx.scale(state.zoom, state.zoom);
+        tx.translate(-temp.width / 2, -temp.height / 2);
         drawSamplePortrait(tx, temp.width, temp.height);
-        ctx.drawImage(temp, px, y, pSize, pSize * 1.08);
+        tx.restore();
       } else {
-        ctx.drawImage(stageCanvas, 0, 0, stageCanvas.width, stageCanvas.height * 0.85, px, y, pSize, pSize * 1.08);
+        drawUserMedia(tx, temp.width, temp.height);
       }
+      ctx.drawImage(temp, 0, 0, temp.width, temp.height * 0.85, px, y, pSize, pSize * 1.08);
       ctx.restore();
       roundRect(ctx, px, y, pSize, pSize * 1.08, pSize / 2);
       ctx.strokeStyle = season.accent;
@@ -3927,17 +4230,18 @@ if (typeof module !== 'undefined') {
 
     y += isStory ? 44 : 26;
 
-    // Best 8 Swatches Grid (4 × 2)
+    // Best 8 Swatches Grid (4 × 2) — supports featuring user's ♥ saved swatches
+    const { usingFavorites, swatches: cardSwatches } = getCardSwatches(season);
     ctx.fillStyle = season.ink;
     ctx.font = '800 26px system-ui, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(pack.cardBestHeading, innerX, y);
+    ctx.fillText(usingFavorites ? pack.cardSavedHeading : pack.cardBestHeading, innerX, y);
     y += 44;
 
     const gap = 18;
     const swW = (innerW - gap * 3) / 4;
     const swH = isStory ? 128 : (state.cardIncludePhoto ? 86 : 108);
-    season.swatches.forEach((sw, idx) => {
+    cardSwatches.forEach((sw, idx) => {
       const col = idx % 4;
       const row = Math.floor(idx / 4);
       const sx = innerX + col * (swW + gap);
@@ -3949,10 +4253,25 @@ if (typeof module !== 'undefined') {
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
+      if (sw.isFav) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.beginPath();
+        ctx.arc(sx + swW - 22, sy + 22, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = season.accent;
+        ctx.font = '700 18px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♥', sx + swW - 22, sy + 23);
+        ctx.restore();
+        ctx.textBaseline = 'top';
+      }
+
       ctx.fillStyle = season.ink;
       ctx.font = '700 20px system-ui, "PingFang TC", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(sw[lang], sx + swW / 2, sy + swH + 10);
+      ctx.fillText(sw[lang] || sw.en, sx + swW / 2, sy + swH + 10);
       ctx.fillStyle = season.muted;
       ctx.font = '500 17px ui-monospace, Menlo, Consolas, monospace';
       ctx.fillText(sw.hex, sx + swW / 2, sy + swH + 34);
@@ -4065,16 +4384,17 @@ if (typeof module !== 'undefined') {
   el('btnCopyPalette').onclick = async () => {
     const lang = currentLang();
     const season = SEASONS[state.cardSeason];
+    const { swatches: cardSwatches } = getCardSwatches(season);
     const lines = [
       season[lang].full,
-      ...season.swatches.map(sw => `${sw[lang]} ${sw.hex}`),
+      ...cardSwatches.map(sw => `${sw.isFav ? '♥ ' : ''}${sw[lang] || sw.en} ${sw.hex}`),
       `(${t().cardJewelryLabel}: ${season[lang].jewelry})`
     ].join('\n');
     try {
       await navigator.clipboard.writeText(lines);
       showToast(t().cardPaletteCopied);
     } catch {
-      showToast(season.swatches.map(s => s.hex).join(', '));
+      showToast(cardSwatches.map(s => s.hex).join(', '));
     }
   };
 

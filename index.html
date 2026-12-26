@@ -98,7 +98,7 @@
           <div class="mode-row">
             <div class="segmented" role="group" aria-label="Compare mode">
               <button id="modeSingle" class="seg-btn is-active" type="button" data-text="modeSingle">Single</button>
-              <button id="modeSplit" class="seg-btn" type="button" data-text="modeSplit">Split PK</button>
+              <button id="modeSplit" class="seg-btn" type="button" data-text="modeSplit">Split Compare</button>
             </div>
             <button id="btnAdjustToggle" class="ctrl-btn subtle" type="button" aria-expanded="false" aria-controls="adjustDrawer" data-text="adjustBtn">Adjust</button>
           </div>
@@ -115,10 +115,6 @@
             <label class="slider-field">
               <span data-text="lightLabel">Brightness</span>
               <input id="sliderLight" type="range" min="0.8" max="1.25" step="0.01" value="1">
-            </label>
-            <label class="slider-field">
-              <span data-text="shiftYLabel">Vertical position</span>
-              <input id="sliderShiftY" type="range" min="-0.35" max="0.35" step="0.01" value="0">
             </label>
           </div>
           <div class="adjust-footer">
@@ -161,10 +157,9 @@
 
           <div class="card-block">
             <div class="block-head">
-              <h2 data-text="swatchHeading">Curated swatches</h2>
+              <h2 id="swatchHeading" data-text="swatchHeading">Curated swatches</h2>
               <div class="cycle-actions">
                 <button id="btnPrevSwatch" class="mini-btn" type="button" aria-label="Previous swatch">‹</button>
-                <button id="btnAutoCycle" class="mini-btn" type="button" aria-pressed="false" data-text="autoCycle">Auto cycle</button>
                 <button id="btnNextSwatch" class="mini-btn" type="button" aria-label="Next swatch">›</button>
               </div>
             </div>
@@ -174,7 +169,6 @@
                 <span id="favHeart" aria-hidden="true">♡</span>
                 <span id="favBtnText" data-text="favoriteBtn">Save</span>
               </button>
-              <button id="btnUndoFav" class="text-btn" type="button" hidden data-text="undoBtn">Undo</button>
               <span id="seasonMetaBrief" class="season-brief"></span>
             </div>
           </div>
@@ -203,13 +197,12 @@
           <div class="card-block favorites-block">
             <div class="block-head">
               <h2 data-text="favoritesLabel">Your saved best colors</h2>
-              <button id="btnClearFavs" class="text-btn" type="button" hidden data-text="clearFavorites">Clear</button>
+              <div class="fav-head-actions">
+                <button id="btnUndoFav" class="text-btn undo-btn" type="button" hidden data-text="undoBtn">Undo</button>
+                <button id="btnClearFavs" class="text-btn" type="button" hidden data-text="clearFavorites">Clear</button>
+              </div>
             </div>
             <div id="favoritesStrip" class="favorites-strip"></div>
-          </div>
-
-          <div class="cta-row">
-            <button id="ctaToQuiz" class="primary-btn" type="button" data-text="goToQuizCta">Take the 5-question quiz →</button>
           </div>
         </div>
 
@@ -241,9 +234,11 @@
               <span id="resultToneBadge" class="tone-badge">—</span>
             </div>
             <p id="resultPartialNote" class="partial-note" data-text="quizPartialHint" hidden></p>
+            <p id="resultTieNote" class="tie-note" data-text="quizTieHint" hidden></p>
             <div id="resultBars" class="result-bars"></div>
             <p id="resultSecondary" class="secondary-note"></p>
             <div class="result-actions">
+              <button id="btnCompareTied" class="secondary-btn tie-btn" type="button" data-text="quizCompareTied" hidden>Compare top 2 side-by-side</button>
               <button id="btnApplyResult" class="secondary-btn" type="button" data-text="quizApplyDrape">Try this season on stage</button>
               <button id="btnResultToCard" class="primary-btn" type="button" data-text="quizMakeCard">Create my PNG color card</button>
             </div>
@@ -281,6 +276,13 @@
                 <small data-text="cardIncludePhotoHint">Off by default for privacy. Rendered purely in your browser.</small>
               </span>
             </label>
+            <label id="cardFavToggleWrap" class="toggle-box" hidden>
+              <input id="chkCardFavorites" type="checkbox">
+              <span>
+                <strong id="cardFavLabel" data-text="cardUseFavorites">Feature my saved swatches on card</strong>
+                <small data-text="cardUseFavoritesHint">Places your ♥ saved colors first (filled to 8 with seasonal picks).</small>
+              </span>
+            </label>
           </div>
 
           <div class="card-preview-wrap">
@@ -297,7 +299,7 @@
     </main>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog" class="dialog-head">

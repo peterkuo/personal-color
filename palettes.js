@@ -40,12 +40,12 @@ const SEASONS = {
     swatches: [
       { id: 'sp-ivory', hex: '#FFF5E1', en: 'Warm Ivory', 'zh-TW': '暖象牙白' },
       { id: 'sp-peach', hex: '#F6A888', en: 'Peach Coral', 'zh-TW': '蜜桃珊瑚' },
-      { id: 'sp-salmon', hex: '#F0806E', en: 'Warm Salmon', 'zh-TW': '鮭魚暖粉' },
+      { id: 'sp-poppy', hex: '#E85D4A', en: 'Bright Poppy', 'zh-TW': '亮彩罌粟紅' },
       { id: 'sp-butter', hex: '#F6D365', en: 'Sunflower Gold', 'zh-TW': '向日葵黃' },
       { id: 'sp-apple', hex: '#90C978', en: 'Fresh Apple', 'zh-TW': '清脆蘋果綠' },
       { id: 'sp-aqua', hex: '#63C2B8', en: 'Warm Aqua', 'zh-TW': '晴空松石藍' },
       { id: 'sp-camel', hex: '#D1A06F', en: 'Light Camel', 'zh-TW': '輕盈淺駝' },
-      { id: 'sp-poppy', hex: '#E85D4A', en: 'Bright Poppy', 'zh-TW': '亮彩罌粟紅' }
+      { id: 'sp-salmon', hex: '#F0806E', en: 'Warm Salmon', 'zh-TW': '鮭魚暖粉' }
     ],
     avoid: [
       { hex: '#141416', en: 'Jet Black', 'zh-TW': '死沉純黑' },
@@ -88,12 +88,12 @@ const SEASONS = {
     swatches: [
       { id: 'su-white', hex: '#F3F4F8', en: 'Soft Mist White', 'zh-TW': '柔霧冷白' },
       { id: 'su-rose', hex: '#D99BA8', en: 'Dusty Rose', 'zh-TW': '乾燥玫瑰粉' },
+      { id: 'su-berry', hex: '#A84E68', en: 'Muted Berry', 'zh-TW': '柔和覆盆子' },
       { id: 'su-lavender', hex: '#B4A7D6', en: 'Cool Lavender', 'zh-TW': '薰衣草柔紫' },
-      { id: 'su-sky', hex: '#94B3D8', en: 'Powder Blue', 'zh-TW': '霧霾粉藍' },
       { id: 'su-sage', hex: '#8FB2A8', en: 'Seafoam Sage', 'zh-TW': '海霧薄荷綠' },
-      { id: 'su-mauve', hex: '#B07B93', en: 'Soft Mauve', 'zh-TW': '藕荷梅紫' },
+      { id: 'su-sky', hex: '#94B3D8', en: 'Powder Blue', 'zh-TW': '霧霾粉藍' },
       { id: 'su-slate', hex: '#6B7E99', en: 'Slate Denim', 'zh-TW': '知性丹寧藍' },
-      { id: 'su-berry', hex: '#A84E68', en: 'Muted Berry', 'zh-TW': '柔和覆盆子' }
+      { id: 'su-mauve', hex: '#B07B93', en: 'Soft Mauve', 'zh-TW': '藕荷梅紫' }
     ],
     avoid: [
       { hex: '#E36B24', en: 'Warm Orange', 'zh-TW': '濃烈橘黃' },
@@ -135,12 +135,12 @@ const SEASONS = {
     },
     swatches: [
       { id: 'au-ecru', hex: '#EDE3CF', en: 'Warm Ecru', 'zh-TW': '米杏奶白' },
-      { id: 'au-camel', hex: '#B98756', en: 'Toasted Camel', 'zh-TW': '焦糖駝色' },
-      { id: 'au-mustard', hex: '#C7922E', en: 'Spiced Mustard', 'zh-TW': '琥珀芥末黃' },
       { id: 'au-terracotta', hex: '#BA5A3A', en: 'Terracotta', 'zh-TW': '赤陶番茄橘' },
+      { id: 'au-brick', hex: '#8E372E', en: 'Brick Red', 'zh-TW': '復古磚紅' },
+      { id: 'au-mustard', hex: '#C7922E', en: 'Spiced Mustard', 'zh-TW': '琥珀芥末黃' },
       { id: 'au-olive', hex: '#636D3E', en: 'Olive Moss', 'zh-TW': '知性橄欖綠' },
       { id: 'au-teal', hex: '#2F6B68', en: 'Deep Teal', 'zh-TW': '松石墨綠' },
-      { id: 'au-brick', hex: '#8E372E', en: 'Brick Red', 'zh-TW': '復古磚紅' },
+      { id: 'au-camel', hex: '#B98756', en: 'Toasted Camel', 'zh-TW': '焦糖駝色' },
       { id: 'au-cocoa', hex: '#4A3125', en: 'Deep Cocoa', 'zh-TW': '深焙可可' }
     ],
     avoid: [
@@ -183,13 +183,13 @@ const SEASONS = {
     },
     swatches: [
       { id: 'wi-white', hex: '#FFFFFF', en: 'Crisp Snow White', 'zh-TW': '純淨雪白' },
-      { id: 'wi-black', hex: '#18181D', en: 'Obsidian Black', 'zh-TW': '曜石純黑' },
-      { id: 'wi-royal', hex: '#1E4699', en: 'Royal Cobalt', 'zh-TW': '寶石皇家藍' },
-      { id: 'wi-emerald', hex: '#0D6E59', en: 'Jewel Emerald', 'zh-TW': '祖母翠綠' },
       { id: 'wi-fuchsia', hex: '#C21E6B', en: 'Vivid Fuchsia', 'zh-TW': '冷豔玫紅' },
       { id: 'wi-crimson', hex: '#A5182B', en: 'True Crimson', 'zh-TW': '氣場正紅' },
+      { id: 'wi-ice', hex: '#CFE4F5', en: 'Icy Glacier', 'zh-TW': '冰河淺藍' },
+      { id: 'wi-emerald', hex: '#0D6E59', en: 'Jewel Emerald', 'zh-TW': '祖母翠綠' },
+      { id: 'wi-royal', hex: '#1E4699', en: 'Royal Cobalt', 'zh-TW': '寶石皇家藍' },
       { id: 'wi-plum', hex: '#4B2354', en: 'Deep Plum', 'zh-TW': '絲絨深李紫' },
-      { id: 'wi-ice', hex: '#CFE4F5', en: 'Icy Glacier', 'zh-TW': '冰河淺藍' }
+      { id: 'wi-black', hex: '#18181D', en: 'Obsidian Black', 'zh-TW': '曜石純黑' }
     ],
     avoid: [
       { hex: '#C99E67', en: 'Warm Camel', 'zh-TW': '濁感暖駝' },
@@ -417,11 +417,13 @@ function computeQuizResult(answers) {
   const warmScore = scores.spring + scores.autumn;
   const coolScore = scores.summer + scores.winter;
   const undertonePct = Math.round((warmScore / Math.max(0.01, warmScore + coolScore)) * 100);
+  const isTied = answered > 0 && Math.abs(scores[primary] - scores[secondary]) < 0.01;
   return {
     answered,
     complete: answered === QUIZ_QUESTIONS.length,
     primary,
     secondary,
+    isTied,
     scores,
     percentages,
     undertoneWarmPct: undertonePct

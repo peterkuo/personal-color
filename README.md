@@ -6,12 +6,12 @@
 
 A private, 100% on-device four-season personal color draping studio and self-assessment tool. Zero uploads, zero ads, zero accounts — works offline in any modern browser.
 
-> **Current status:** `v001 · Beta` — English & Traditional Chinese (`zh-TW`) UI ready; feedback welcome before expanding to all 18 UI locales and 12 seasonal sub-types.
+> **Current status:** `v002 · Beta` — English & Traditional Chinese (`zh-TW`) UI ready; feedback welcome before expanding to all 18 UI locales and 12 seasonal sub-types.
 
 ## Key Features
 - **100% local privacy:** Live front-camera video and imported selfies are rendered strictly inside your browser's Canvas. Nothing is ever uploaded or written to browser storage.
 - **Built-in sample model:** Try drapes immediately without granting camera permission or picking a photo.
-- **Four-season draping & Split PK:** Rotate through 32 curated swatches across **Spring Warm Bright**, **Summer Cool Soft**, **Autumn Warm Deep**, and **Winter Cool Vivid**, or compare any two seasons side-by-side.
+- **Four-season draping & Split Compare:** Rotate through 32 hue-aligned swatches across **Spring Warm Bright**, **Summer Cool Soft**, **Autumn Warm Deep**, and **Winter Cool Vivid**, or compare matching color families across any two seasons side-by-side.
 - **Gold / silver jewelry check:** Toggle warm gold, cool silver, or side-by-side gold/silver earrings and neckline arcs to spot undertone shifts.
 - **5-question guided quiz:** Daylight-oriented prompts for veins, metals, eyes/hair contrast, white fabric response, and sun reaction produce a weighted seasonal match with secondary influence.
 - **Shareable PNG color card:** Export crisp **4:5 (1080×1350)** or **9:16 (1080×1920)** PNG palette cards showing your 8 best colors, 4 colors to avoid, styling notes, and an **optional** portrait embed (off by default for privacy).

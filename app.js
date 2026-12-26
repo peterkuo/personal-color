@@ -53,6 +53,7 @@
         cardSeason: state.cardSeason,
         cardSeasonManual: state.cardSeasonManual,
         cardRatio: state.cardRatio,
+        cardUseFavorites: state.cardUseFavorites,
         cardLabel: state.cardLabel.slice(0, 28)
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -94,8 +95,8 @@
     cardSeasonManual: Boolean(saved.cardSeasonManual),
     cardRatio: saved.cardRatio === 'story' ? 'story' : 'post',
     cardIncludePhoto: false, // Always off by default for privacy
-    cardLabel: typeof saved.cardLabel === 'string' ? saved.cardLabel.slice(0, 28) : '',
-    autoCycle: false
+    cardUseFavorites: Boolean(saved.cardUseFavorites),
+    cardLabel: typeof saved.cardLabel === 'string' ? saved.cardLabel.slice(0, 28) : ''
   };
 
   // Expose helper for site.js update guard
@@ -111,7 +112,6 @@
   let rafId = 0;
   let uploadedImage = null;
   let frozenCanvas = null;
-  let cycleTimer = 0;
   let toastTimer = 0;
 
   function currentLang() {
@@ -126,8 +126,16 @@
     if (!node) return;
     node.textContent = text;
     node.hidden = false;
+    if (typeof node.showPopover === 'function') {
+      try { node.showPopover(); } catch {}
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { node.hidden = true; }, 1900);
+    toastTimer = setTimeout(() => {
+      if (typeof node.hidePopover === 'function') {
+        try { node.hidePopover(); } catch {}
+      }
+      node.hidden = true;
+    }, 2000);
   }
 
   // Safely render simple **bold** rich text without innerHTML injection
@@ -188,7 +196,6 @@
     renderFavorites();
     renderQuiz();
     updateSourceButtons();
-    updateAutoCycleButton();
     renderCard();
     drawStageFrame();
   }
@@ -221,7 +228,7 @@
       if (!dialog.open) dialog.showModal();
     } else if (event.key === 'Escape' && dialog.open) {
       dialog.close();
-    } else if (!typing && !dialog.open && state.tab === 'drape' && state.compareMode === 'single') {
+    } else if (!typing && !dialog.open && state.tab === 'drape') {
       if (event.key === 'ArrowRight') {
         event.preventDefault();
         stepSwatch(1);
@@ -273,7 +280,6 @@
   el('tabDrape').onclick = () => setTab('drape');
   el('tabQuiz').onclick = () => setTab('quiz');
   el('tabCard').onclick = () => setTab('card');
-  el('ctaToQuiz').onclick = () => setTab('quiz');
 
   // Populate season dropdowns (split compare + card season)
   function populateSeasonSelectors() {
@@ -296,11 +302,13 @@
   el('selectSplitLeft').onchange = e => {
     state.splitLeft = validSeason(e.target.value);
     saveState();
+    renderSwatchGrid();
     drawStageFrame();
   };
   el('selectSplitRight').onchange = e => {
     state.splitRight = validSeason(e.target.value);
     saveState();
+    renderSwatchGrid();
     drawStageFrame();
   };
   el('btnSwapSplit').onclick = () => {
@@ -310,6 +318,7 @@
     el('selectSplitLeft').value = state.splitLeft;
     el('selectSplitRight').value = state.splitRight;
     saveState();
+    renderSwatchGrid();
     drawStageFrame();
   };
 
@@ -358,6 +367,15 @@
     return s.swatches[state.swatchIndex] || s.swatches[0];
   }
 
+  function currentSplitSwatches(index = state.swatchIndex) {
+    const leftSeason = SEASONS[state.splitLeft];
+    const rightSeason = SEASONS[state.splitRight];
+    return {
+      left: leftSeason.swatches[index] || leftSeason.swatches[0],
+      right: rightSeason.swatches[index] || rightSeason.swatches[0]
+    };
+  }
+
   function isSwatchFavorited(swatch) {
     return state.favorites.some(f => f.id === swatch.id);
   }
@@ -365,10 +383,18 @@
   function renderSwatchGrid() {
     const lang = currentLang();
     const pack = t();
+    const isSplit = state.compareMode === 'split';
     const season = SEASONS[state.season];
+    const leftSeason = SEASONS[state.splitLeft];
+    const rightSeason = SEASONS[state.splitRight];
+    if (el('swatchHeading')) {
+      el('swatchHeading').textContent = isSplit ? pack.swatchSplitHeading : pack.swatchHeading;
+    }
+
     const grid = el('swatchGrid');
     grid.textContent = '';
-    season.swatches.forEach((sw, idx) => {
+    const count = season.swatches.length;
+    for (let idx = 0; idx < count; idx++) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'swatch-tile' + (idx === state.swatchIndex ? ' is-active' : '');
@@ -376,10 +402,20 @@
       btn.setAttribute('aria-selected', String(idx === state.swatchIndex));
       const chip = document.createElement('span');
       chip.className = 'swatch-chip';
-      chip.style.background = sw.hex;
       const label = document.createElement('span');
       label.className = 'swatch-name';
-      label.textContent = sw[lang];
+
+      if (isSplit) {
+        const lSw = leftSeason.swatches[idx] || leftSeason.swatches[0];
+        const rSw = rightSeason.swatches[idx] || rightSeason.swatches[0];
+        chip.style.background = `linear-gradient(90deg, ${lSw.hex} 50%, ${rSw.hex} 50%)`;
+        label.textContent = `${lSw[lang]} / ${rSw[lang]}`;
+      } else {
+        const sw = season.swatches[idx];
+        chip.style.background = sw.hex;
+        label.textContent = sw[lang];
+      }
+
       btn.append(chip, label);
       btn.onclick = () => {
         state.swatchIndex = idx;
@@ -388,14 +424,20 @@
         drawStageFrame();
       };
       grid.appendChild(btn);
-    });
+    }
 
-    const active = currentSwatch();
-    const fav = isSwatchFavorited(active);
-    el('favHeart').textContent = fav ? '♥' : '♡';
-    el('favBtnText').textContent = fav ? pack.favoritedBtn : pack.favoriteBtn;
-    el('btnFavorite').setAttribute('aria-pressed', String(fav));
-    el('seasonMetaBrief').textContent = season[lang].bestBase;
+    el('btnFavorite').hidden = isSplit;
+    if (isSplit) {
+      const pair = currentSplitSwatches();
+      el('seasonMetaBrief').textContent = `${leftSeason[lang].name}: ${pair.left[lang]} · ${rightSeason[lang].name}: ${pair.right[lang]}`;
+    } else {
+      const active = currentSwatch();
+      const fav = isSwatchFavorited(active);
+      el('favHeart').textContent = fav ? '♥' : '♡';
+      el('favBtnText').textContent = fav ? pack.favoritedBtn : pack.favoriteBtn;
+      el('btnFavorite').setAttribute('aria-pressed', String(fav));
+      el('seasonMetaBrief').textContent = season[lang].bestBase;
+    }
     updateReadout();
   }
 
@@ -404,9 +446,10 @@
     if (state.compareMode === 'split') {
       const leftS = SEASONS[state.splitLeft];
       const rightS = SEASONS[state.splitRight];
-      el('readoutDot').style.background = `linear-gradient(90deg, ${leftS.swatches[1].hex} 50%, ${rightS.swatches[2].hex} 50%)`;
+      const { left, right } = currentSplitSwatches();
+      el('readoutDot').style.background = `linear-gradient(90deg, ${left.hex} 50%, ${right.hex} 50%)`;
       el('readoutLabel').textContent = `${leftS[lang].name} vs ${rightS[lang].name}`;
-      el('readoutHex').textContent = 'PK';
+      el('readoutHex').textContent = `${left.hex} / ${right.hex}`;
     } else {
       const season = SEASONS[state.season];
       const sw = currentSwatch();
@@ -417,10 +460,22 @@
   }
 
   el('swatchReadout').onclick = async () => {
+    const lang = currentLang();
+    if (state.compareMode === 'split') {
+      const leftS = SEASONS[state.splitLeft];
+      const rightS = SEASONS[state.splitRight];
+      const { left, right } = currentSplitSwatches();
+      const text = `${leftS[lang].name} ${left.hex} (${left[lang]}) vs ${rightS[lang].name} ${right.hex} (${right[lang]})`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`${t().copyHex}: ${left.hex} / ${right.hex}`);
+      } catch {
+        showToast(`${left.hex} / ${right.hex}`);
+      }
+      return;
+    }
     const sw = currentSwatch();
-    const text = state.compareMode === 'split'
-      ? `${SEASONS[state.splitLeft].en.name} vs ${SEASONS[state.splitRight].en.name}`
-      : `${sw.hex} (${sw[currentLang()]})`;
+    const text = `${sw.hex} (${sw[lang]})`;
     try {
       await navigator.clipboard.writeText(text);
       showToast(`${t().copyHex}: ${sw.hex}`);
@@ -439,32 +494,6 @@
   el('btnPrevSwatch').onclick = () => stepSwatch(-1);
   el('btnNextSwatch').onclick = () => stepSwatch(1);
 
-  function updateAutoCycleButton() {
-    const btn = el('btnAutoCycle');
-    btn.setAttribute('aria-pressed', String(state.autoCycle));
-    btn.textContent = state.autoCycle ? t().stopCycle : t().autoCycle;
-  }
-  function stopAutoCycle() {
-    if (cycleTimer) {
-      clearInterval(cycleTimer);
-      cycleTimer = 0;
-    }
-    state.autoCycle = false;
-    updateAutoCycleButton();
-  }
-  el('btnAutoCycle').onclick = () => {
-    if (state.autoCycle) {
-      stopAutoCycle();
-    } else {
-      state.autoCycle = true;
-      updateAutoCycleButton();
-      cycleTimer = setInterval(() => {
-        if (state.compareMode === 'split') return;
-        stepSwatch(1);
-      }, 1500);
-    }
-  };
-
   // Favorites management with Undo
   el('btnFavorite').onclick = () => {
     const sw = currentSwatch();
@@ -481,16 +510,32 @@
     renderFavorites();
   };
 
+  function syncCardFavoritesToggle() {
+    const wrap = el('cardFavToggleWrap');
+    const chk = el('chkCardFavorites');
+    if (!wrap || !chk) return;
+    const count = state.favorites.length;
+    wrap.hidden = count === 0;
+    chk.checked = count > 0 && state.cardUseFavorites;
+    if (el('cardFavLabel')) {
+      el('cardFavLabel').textContent = count > 0
+        ? `${t().cardUseFavorites} (${count})`
+        : t().cardUseFavorites;
+    }
+  }
+
   function renderFavorites() {
     const lang = currentLang();
     const strip = el('favoritesStrip');
     strip.textContent = '';
     el('btnClearFavs').hidden = state.favorites.length === 0;
+    syncCardFavoritesToggle();
     if (!state.favorites.length) {
       const p = document.createElement('p');
       p.className = 'fav-empty';
       p.textContent = t().favoritesEmpty;
       strip.appendChild(p);
+      if (state.tab === 'card') renderCard();
       return;
     }
     for (const item of state.favorites) {
@@ -515,6 +560,7 @@
       };
       strip.appendChild(pill);
     }
+    if (state.tab === 'card') renderCard();
   }
 
   el('btnClearFavs').onclick = () => {
@@ -534,6 +580,7 @@
     saveState();
     renderSwatchGrid();
     renderFavorites();
+    showToast(t().favoritesRestored);
   };
 
   // Compare mode toggle
@@ -545,7 +592,7 @@
     el('singleSeasonRow').hidden = split;
     el('splitSeasonRow').hidden = !split;
     el('btnSwapSplit').hidden = !split;
-    updateReadout();
+    renderSwatchGrid();
     saveState();
     drawStageFrame();
   }
@@ -578,7 +625,6 @@
   };
   el('sliderZoom').oninput = e => { state.zoom = Number(e.target.value); drawStageFrame(); if (state.tab === 'card' && state.cardIncludePhoto) renderCard(); };
   el('sliderLight').oninput = e => { state.brightness = Number(e.target.value); drawStageFrame(); if (state.tab === 'card' && state.cardIncludePhoto) renderCard(); };
-  el('sliderShiftY').oninput = e => { state.offsetY = Number(e.target.value); drawStageFrame(); if (state.tab === 'card' && state.cardIncludePhoto) renderCard(); };
   el('chkGuide').onchange = e => { state.showGuide = e.target.checked; saveState(); drawStageFrame(); };
   el('btnResetFit').onclick = () => {
     state.zoom = 1;
@@ -587,7 +633,6 @@
     state.offsetY = 0;
     el('sliderZoom').value = '1';
     el('sliderLight').value = '1';
-    el('sliderShiftY').value = '0';
     drawStageFrame();
     if (state.tab === 'card' && state.cardIncludePhoto) renderCard();
   };
@@ -738,7 +783,6 @@
         state.offsetX = 0;
         state.offsetY = 0;
         el('sliderZoom').value = '1';
-        el('sliderShiftY').value = '0';
         updateSourceButtons();
         drawStageFrame();
         if (state.tab === 'card' && state.cardIncludePhoto) renderCard();
@@ -797,7 +841,6 @@
     const rect = stageFrame.getBoundingClientRect();
     state.offsetX = Math.max(-0.4, Math.min(0.4, startOffX + (e.clientX - dragStartX) / Math.max(1, rect.width)));
     state.offsetY = Math.max(-0.35, Math.min(0.35, startOffY + (e.clientY - dragStartY) / Math.max(1, rect.height)));
-    el('sliderShiftY').value = state.offsetY.toFixed(2);
     drawStageFrame();
   });
   stageFrame.addEventListener('pointerup', () => { dragging = false; });
@@ -1076,9 +1119,20 @@
       ctx.clip();
     }
 
-    // Soft draped shoulder fabric collar framing the face & neck
     const cx = w * 0.5;
     const neckY = h * 0.665;
+
+    // Soft subtle fabric bounce light reflected toward chin & neck
+    ctx.save();
+    const bounce = ctx.createRadialGradient(cx, h * 0.67, w * 0.04, cx, h * 0.57, w * 0.34);
+    bounce.addColorStop(0, colorHex);
+    bounce.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 0.065;
+    ctx.fillStyle = bounce;
+    ctx.fillRect(0, h * 0.34, w, h * 0.36);
+    ctx.restore();
+
+    // Soft draped shoulder fabric collar framing the face & neck
     ctx.beginPath();
     ctx.moveTo(0, h * 0.665);
     ctx.quadraticCurveTo(w * 0.18, h * 0.655, cx - w * 0.175, neckY);
@@ -1276,10 +1330,9 @@
 
     // Draw color drape frame(s)
     if (state.compareMode === 'split') {
-      const leftColor = SEASONS[state.splitLeft].swatches[1].hex;
-      const rightColor = SEASONS[state.splitRight].swatches[2].hex;
-      drawDrapeShape(stageCtx, w, h, leftColor, 'left');
-      drawDrapeShape(stageCtx, w, h, rightColor, 'right');
+      const { left, right } = currentSplitSwatches();
+      drawDrapeShape(stageCtx, w, h, left.hex, 'left');
+      drawDrapeShape(stageCtx, w, h, right.hex, 'right');
 
       // Crisp split divider line
       stageCtx.save();
@@ -1290,12 +1343,12 @@
       stageCtx.lineTo(w / 2, h);
       stageCtx.stroke();
 
-      // Season corner badges
+      // Season corner badges (positioned cleanly above bottom readout pill)
       stageCtx.font = `700 ${Math.round(w * 0.028)}px system-ui, sans-serif`;
       stageCtx.textAlign = 'center';
       const lang = currentLang();
-      drawPillTag(stageCtx, w * 0.25, h * 0.855, SEASONS[state.splitLeft][lang].name, 'rgba(255,255,255,0.9)', '#2b2623', w);
-      drawPillTag(stageCtx, w * 0.75, h * 0.855, SEASONS[state.splitRight][lang].name, 'rgba(255,255,255,0.9)', '#2b2623', w);
+      drawPillTag(stageCtx, w * 0.25, h * 0.81, SEASONS[state.splitLeft][lang].name, 'rgba(255,255,255,0.9)', '#2b2623', w);
+      drawPillTag(stageCtx, w * 0.75, h * 0.81, SEASONS[state.splitRight][lang].name, 'rgba(255,255,255,0.9)', '#2b2623', w);
       stageCtx.restore();
     } else {
       drawDrapeShape(stageCtx, w, h, currentSwatch().hex, null);
@@ -1333,6 +1386,74 @@
       const hint = document.createElement('p');
       hint.className = 'quiz-q-hint';
       hint.textContent = q[lang].hint;
+
+      // Inline quick stage controls for Q2 (jewelry) and Q4 (white fabric)
+      let quickBar = null;
+      if (q.id === 'jewelry') {
+        quickBar = document.createElement('div');
+        quickBar.className = 'quiz-quick-bar';
+        const lbl = document.createElement('span');
+        lbl.className = 'quiz-quick-label';
+        lbl.textContent = pack.quizQuickPreview;
+        quickBar.appendChild(lbl);
+        const items = [
+          { id: 'gold', text: pack.jewelGold, dot: 'linear-gradient(135deg,#f6e095,#c49638)' },
+          { id: 'silver', text: pack.jewelSilver, dot: 'linear-gradient(135deg,#f2f5f8,#9ca6b2)' },
+          { id: 'both', text: pack.jewelBoth, dot: 'linear-gradient(90deg,#e5bf63 50%,#c6ced7 50%)' },
+          { id: 'none', text: pack.jewelOff, dot: '' }
+        ];
+        for (const item of items) {
+          const qb = document.createElement('button');
+          qb.type = 'button';
+          qb.className = 'quiz-quick-btn' + (state.jewelry === item.id ? ' is-active' : '');
+          if (item.dot) {
+            const d = document.createElement('span');
+            d.className = 'quiz-quick-dot';
+            d.style.background = item.dot;
+            qb.appendChild(d);
+          }
+          const span = document.createElement('span');
+          span.textContent = item.text;
+          qb.appendChild(span);
+          qb.onclick = () => {
+            state.jewelry = item.id;
+            syncJewelryButtons();
+            saveState();
+            drawStageFrame();
+            renderQuiz();
+          };
+          quickBar.appendChild(qb);
+        }
+      } else if (q.id === 'white') {
+        quickBar = document.createElement('div');
+        quickBar.className = 'quiz-quick-bar';
+        const lbl = document.createElement('span');
+        lbl.className = 'quiz-quick-label';
+        lbl.textContent = pack.quizQuickPreview;
+        quickBar.appendChild(lbl);
+        for (const sId of SEASON_ORDER) {
+          const whiteSw = SEASONS[sId].swatches[0];
+          const active = state.compareMode === 'single' && state.season === sId && state.swatchIndex === 0;
+          const qb = document.createElement('button');
+          qb.type = 'button';
+          qb.className = 'quiz-quick-btn' + (active ? ' is-active' : '');
+          const d = document.createElement('span');
+          d.className = 'quiz-quick-dot';
+          d.style.background = whiteSw.hex;
+          const span = document.createElement('span');
+          span.textContent = whiteSw[lang];
+          qb.append(d, span);
+          qb.onclick = () => {
+            state.season = sId;
+            state.swatchIndex = 0;
+            setCompareMode('single');
+            renderSeasonGrid();
+            renderQuiz();
+          };
+          quickBar.appendChild(qb);
+        }
+      }
+
       const optsWrap = document.createElement('div');
       optsWrap.className = 'quiz-options';
 
@@ -1366,7 +1487,8 @@
         };
         optsWrap.appendChild(btn);
       }
-      card.append(title, hint, optsWrap);
+      if (quickBar) card.append(title, hint, quickBar, optsWrap);
+      else card.append(title, hint, optsWrap);
       list.appendChild(card);
     });
 
@@ -1386,6 +1508,8 @@
     el('resultSeasonName').textContent = pSeason[lang].full;
     el('resultTagline').textContent = pSeason[lang].tagline;
     el('resultPartialNote').hidden = result.complete;
+    el('resultTieNote').hidden = !(result.complete && result.isTied);
+    el('btnCompareTied').hidden = !(result.complete && result.isTied);
 
     let toneLabel = pack.quizUndertoneNeutral;
     if (result.undertoneWarmPct >= 58) toneLabel = `${pack.quizUndertoneWarm} ${result.undertoneWarmPct}%`;
@@ -1419,6 +1543,16 @@
     state.quizAnswers = {};
     saveState();
     renderQuiz();
+  };
+  el('btnCompareTied').onclick = () => {
+    const res = computeQuizResult(state.quizAnswers);
+    state.splitLeft = res.primary;
+    state.splitRight = res.secondary;
+    state.swatchIndex = 0;
+    el('selectSplitLeft').value = state.splitLeft;
+    el('selectSplitRight').value = state.splitRight;
+    setCompareMode('split');
+    setTab('drape');
   };
   el('btnApplyResult').onclick = () => {
     const res = computeQuizResult(state.quizAnswers);
@@ -1470,6 +1604,36 @@
     state.cardIncludePhoto = e.target.checked;
     renderCard();
   };
+  el('chkCardFavorites').onchange = e => {
+    state.cardUseFavorites = e.target.checked;
+    saveState();
+    renderCard();
+  };
+
+  function getCardSwatches(season) {
+    if (!state.cardUseFavorites || state.favorites.length === 0) {
+      return {
+        usingFavorites: false,
+        swatches: season.swatches.map(sw => ({ ...sw, isFav: false }))
+      };
+    }
+    const picked = [];
+    const seen = new Set();
+    for (const fav of state.favorites) {
+      if (picked.length >= 8) break;
+      const key = fav.id || fav.hex;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      picked.push({ id: fav.id, hex: fav.hex, en: fav.en, 'zh-TW': fav['zh-TW'] || fav.en, isFav: true });
+    }
+    for (const sw of season.swatches) {
+      if (picked.length >= 8) break;
+      if (seen.has(sw.id)) continue;
+      seen.add(sw.id);
+      picked.push({ ...sw, isFav: false });
+    }
+    return { usingFavorites: true, swatches: picked };
+  }
 
   function roundRect(ctx, x, y, w, h, r) {
     const rad = Math.min(r, w / 2, h / 2);
@@ -1576,23 +1740,29 @@
     }
     y += isStory ? 62 : 48;
 
-    // Optional embedded portrait (arch frame)
+    // Optional embedded portrait (arch frame — rendered cleanly without guide or split overlays)
     if (state.cardIncludePhoto) {
       const pSize = isStory ? 260 : 184;
       const px = W / 2 - pSize / 2;
       ctx.save();
       roundRect(ctx, px, y, pSize, pSize * 1.08, pSize / 2);
       ctx.clip();
+      const temp = document.createElement('canvas');
+      temp.width = stageCanvas.width;
+      temp.height = stageCanvas.height;
+      const tx = temp.getContext('2d');
       if (state.source === 'sample') {
-        const temp = document.createElement('canvas');
-        temp.width = stageCanvas.width;
-        temp.height = stageCanvas.height;
-        const tx = temp.getContext('2d');
+        tx.save();
+        tx.filter = `brightness(${state.brightness.toFixed(2)})`;
+        tx.translate(temp.width / 2 + state.offsetX * temp.width, temp.height / 2 + state.offsetY * temp.height);
+        tx.scale(state.zoom, state.zoom);
+        tx.translate(-temp.width / 2, -temp.height / 2);
         drawSamplePortrait(tx, temp.width, temp.height);
-        ctx.drawImage(temp, px, y, pSize, pSize * 1.08);
+        tx.restore();
       } else {
-        ctx.drawImage(stageCanvas, 0, 0, stageCanvas.width, stageCanvas.height * 0.85, px, y, pSize, pSize * 1.08);
+        drawUserMedia(tx, temp.width, temp.height);
       }
+      ctx.drawImage(temp, 0, 0, temp.width, temp.height * 0.85, px, y, pSize, pSize * 1.08);
       ctx.restore();
       roundRect(ctx, px, y, pSize, pSize * 1.08, pSize / 2);
       ctx.strokeStyle = season.accent;
@@ -1662,17 +1832,18 @@
 
     y += isStory ? 44 : 26;
 
-    // Best 8 Swatches Grid (4 × 2)
+    // Best 8 Swatches Grid (4 × 2) — supports featuring user's ♥ saved swatches
+    const { usingFavorites, swatches: cardSwatches } = getCardSwatches(season);
     ctx.fillStyle = season.ink;
     ctx.font = '800 26px system-ui, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(pack.cardBestHeading, innerX, y);
+    ctx.fillText(usingFavorites ? pack.cardSavedHeading : pack.cardBestHeading, innerX, y);
     y += 44;
 
     const gap = 18;
     const swW = (innerW - gap * 3) / 4;
     const swH = isStory ? 128 : (state.cardIncludePhoto ? 86 : 108);
-    season.swatches.forEach((sw, idx) => {
+    cardSwatches.forEach((sw, idx) => {
       const col = idx % 4;
       const row = Math.floor(idx / 4);
       const sx = innerX + col * (swW + gap);
@@ -1684,10 +1855,25 @@
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
+      if (sw.isFav) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.beginPath();
+        ctx.arc(sx + swW - 22, sy + 22, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = season.accent;
+        ctx.font = '700 18px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♥', sx + swW - 22, sy + 23);
+        ctx.restore();
+        ctx.textBaseline = 'top';
+      }
+
       ctx.fillStyle = season.ink;
       ctx.font = '700 20px system-ui, "PingFang TC", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(sw[lang], sx + swW / 2, sy + swH + 10);
+      ctx.fillText(sw[lang] || sw.en, sx + swW / 2, sy + swH + 10);
       ctx.fillStyle = season.muted;
       ctx.font = '500 17px ui-monospace, Menlo, Consolas, monospace';
       ctx.fillText(sw.hex, sx + swW / 2, sy + swH + 34);
@@ -1800,16 +1986,17 @@
   el('btnCopyPalette').onclick = async () => {
     const lang = currentLang();
     const season = SEASONS[state.cardSeason];
+    const { swatches: cardSwatches } = getCardSwatches(season);
     const lines = [
       season[lang].full,
-      ...season.swatches.map(sw => `${sw[lang]} ${sw.hex}`),
+      ...cardSwatches.map(sw => `${sw.isFav ? '♥ ' : ''}${sw[lang] || sw.en} ${sw.hex}`),
       `(${t().cardJewelryLabel}: ${season[lang].jewelry})`
     ].join('\n');
     try {
       await navigator.clipboard.writeText(lines);
       showToast(t().cardPaletteCopied);
     } catch {
-      showToast(season.swatches.map(s => s.hex).join(', '));
+      showToast(cardSwatches.map(s => s.hex).join(', '));
     }
   };
 

@@ -17,7 +17,7 @@
 ## 檔案分工、資料保存、版本與快取機制
 - `index.html` / `style.css` / `palettes.js` / `app.js`：核心介面、設計 Token、色彩資料與 5 題測評邏輯、Canvas 領口色布與 PNG 色卡生成器。
 - `locales.js`：完整 `en` 與 `zh-TW` 雙語字典。
-- `version.js`：`const RELEASE = 'v001';`（頁首以純文字顯示 `v001 · Beta by TaiOne`）。
+- `version.js`：`const RELEASE = 'v002';`（頁首以純文字顯示 `v002 · Beta by TaiOne`）。
 - `site.js` / `sw.js` / `download.js` / `versions.js`：`webapp-kit` 標準 SW 雙軌更新快取（瀏覽器自動查版、主畫面手動更新）、離線單檔下載與歷史版本檢視。
 - `localStorage` 僅保存語言 (`personal-color.language`) 與非影像偏好／測評／收藏 (`personal-color.state.v1`，帶 `schemaVersion: 1` 與 `try/catch` 安全包裝)。
 
@@ -49,7 +49,12 @@ node tools/preview.mjs
 - Google Search Console：尚未申請（待日後需要時個別設定）。
 
 ## 已測項目與結果、實機待測項目
-- 已測：`node --check` 全數 JS 語法通過；`node --test tools/verify.mjs` **12/12 PASS**；無頭 Edge CDP（`1280×800` 與 `390×844`）驗證 0 `console.error` / 0 `pageerror` / 0 失敗請求、無水平溢位、核心互動（色布/雙季 PK/金銀對比/收藏復原/5 題測評/PNG 匯出/說明彈窗/`localStorage` 重整保留/中英切換）全通；已目視檢查截圖與匯出 PNG。
+- **v002 修繕摘要（依 `docs/REVIEW.md`）**：
+  1. 打通「並排對比（原 Split PK → Split Compare / 並排對比）」色票連動與四季 8 槽位同色系對齊，點色票與 `‹`/`›`/方向鍵皆同步更新左右畫布與色號讀數／複製內容；並補上領口微弱反光質感。
+  2. 修正手機版（`<= 880px`）單手試色看不到臉的問題：舞台改為頂部精簡黏著鏡面（`height: min(35dvh, 268px)`）與 44px 拇指熱區（R100），捲動色票與測評時人像常駐視線內。
+  3. 修正匯出 PNG 色卡勾選嵌入人像時把 `#chkGuide` 虛線框／並排線印進去的穿幫 Bug，並新增「優先印出我收藏的色布（含 ♥ 標記）」選項打通收藏→色卡閉環。
+  4. 落實試色頁 80/20 減法（移除重複 `#ctaToQuiz`、`#btnAutoCycle`、重複垂直位置滑桿與手機過寬隱私膠囊）、將 `#btnUndoFav` 就近移回 `.favorites-block` 緊鄰 `#btnClearFavs`（R099）、`#toast` 升級 `popover="manual"` Top Layer（R098），並在 5 題測評第 2／4 題內嵌金銀與白布即時舞台快捷鍵、同分時提供一鍵並排對比前兩季。
+- 已測（v002）：`node --check` 通過；`node tools/prepare-preview.mjs` 產製 `v002` 與 `offline.html`；`node --test tools/verify.mjs` **12/12 PASS**；`stability-lint` **0 error / 0 warn**；`stability-smoke` **5/5 gates PASS**。
 - 實機待測：iPhone Safari / Android Chrome 前鏡頭即時權限與幀率、實機瀏海與動態島頂端留白、原生 `navigator.share({ files })` 直接分享至 IG/Threads、主畫面獨立視窗安裝與離線重開。
 
 ## 已知限制與下一步
