@@ -1202,9 +1202,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     gap: 12px;
   }
   .stage-column {
-    position: sticky;
-    top: 0;
-    z-index: 20;
+    position: static;
     gap: 8px;
     padding: 4px 0 8px;
     background: var(--bg);
@@ -1254,6 +1252,61 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .card-block {
     padding: 13px;
     gap: 10px;
+  }
+}
+
+@media (max-width: 880px) and (min-height: 600px) {
+  body {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .error-banner {
+    flex-shrink: 0;
+    width: 100%;
+  }
+  .app-shell {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: min(100%, 74rem);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .topbar {
+    flex-shrink: 0;
+  }
+  .workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .stage-column {
+    flex: 0 0 auto;
+    gap: 6px;
+    padding: 2px 0 6px;
+  }
+  .stage-frame {
+    height: min(30dvh, 236px);
+  }
+  .panel-column {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 12px;
+  }
+  .panel-column > * {
+    flex-shrink: 0;
   }
 }
 
@@ -1618,7 +1671,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';

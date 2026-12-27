@@ -17,7 +17,7 @@
 ## 檔案分工、資料保存、版本與快取機制
 - `index.html` / `style.css` / `palettes.js` / `app.js`：核心介面、設計 Token、色彩資料與 5 題測評邏輯、Canvas 領口色布與 PNG 色卡生成器。
 - `locales.js`：完整 `en` 與 `zh-TW` 雙語字典。
-- `version.js`：`const RELEASE = 'v002';`（頁首以純文字顯示 `v002 · Beta by TaiOne`）。
+- `version.js`：`const RELEASE = 'v003';`（頁首以純文字顯示 `v003 · Beta by TaiOne`）。
 - `site.js` / `sw.js` / `download.js` / `versions.js`：`webapp-kit` 標準 SW 雙軌更新快取（瀏覽器自動查版、主畫面手動更新）、離線單檔下載與歷史版本檢視。
 - `localStorage` 僅保存語言 (`personal-color.language`) 與非影像偏好／測評／收藏 (`personal-color.state.v1`，帶 `schemaVersion: 1` 與 `try/catch` 安全包裝)。
 
@@ -49,6 +49,9 @@ node tools/preview.mjs
 - Google Search Console：尚未申請（待日後需要時個別設定）。
 
 ## 已測項目與結果、實機待測項目
+- **v003 修繕摘要（2026-12-27 Wave 3 煙霧測試修復）**：
+  - `style.css`：於 `@media (max-width: 880px)` 將 `.stage-column` 由 `position: sticky` 改回 `position: static`，並於 `(max-width: 880px) and (min-height: 600px)` 採不重疊雙區垂直分割（鏡面固定上方、`.panel-column` 獨立捲動），徹底消除 `button.season-btn`／`#btnPrevSwatch`／`#btnNextSwatch`／`button.swatch-tile` 捲到底部被 `section.stage-column` 遮擋，同時保留捲動選色時鏡面常駐視線內的體驗；重建 `offline.html`（`v003`）。
+  - 已測（v003）：`stability-lint` **0 error / 6 warn**、`node --test tools/verify.mjs` **12/12 PASS**、`stability-smoke` **8/8 gates PASS**。
 - **v002 修繕摘要（依 `docs/REVIEW.md`）**：
   1. 打通「並排對比（原 Split PK → Split Compare / 並排對比）」色票連動與四季 8 槽位同色系對齊，點色票與 `‹`/`›`/方向鍵皆同步更新左右畫布與色號讀數／複製內容；並補上領口微弱反光質感。
   2. 修正手機版（`<= 880px`）單手試色看不到臉的問題：舞台改為頂部精簡黏著鏡面（`height: min(35dvh, 268px)`）與 44px 拇指熱區（R100），捲動色票與測評時人像常駐視線內。
